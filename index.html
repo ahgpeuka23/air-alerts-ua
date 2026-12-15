@@ -186,13 +186,13 @@ h2{font-size:17px;margin:0}
 
 #regions{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ grid-template-columns:repeat(auto-fit,minmax(195px,1fr));
  gap:9px
 }
 .region{
  position:relative;
- min-height:75px;
- padding:14px 12px;
+ min-height:84px;
+ padding:13px 12px;
  overflow:hidden;
  border:1px solid #30405a;
  border-radius:12px;
@@ -211,21 +211,40 @@ h2{font-size:17px;margin:0}
 .region strong{display:block;padding-left:3px;font-size:13px}
 .region small{
  display:block;
- margin-top:8px;
+ margin-top:7px;
  padding-left:3px;
  color:#aab8cc;
  font-size:11px
 }
 .region.active small{color:#ff9ca4}
+.region-times{
+ display:block;
+ margin-top:5px;
+ padding-left:3px;
+ color:var(--muted);
+ font-size:10px;
+ line-height:1.45
+}
+.region.active .region-times{color:#ffd2d6}
 
 #currentAlerts{display:grid;gap:8px}
 .current-alert{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
  padding:12px;
  border:1px solid #93414b;
  border-radius:11px;
  background:#512833;
  font-size:13px;
  font-weight:bold
+}
+.current-alert span{
+ font-size:11px;
+ font-weight:normal;
+ color:#ffd2d6
 }
 .current-empty{
  padding:15px;
@@ -517,8 +536,59 @@ const languageNames={
  "en-US":"English"
 };
 
+const API_START_FIELDS=[
+ "started_at","start_time","start_date","alert_start",
+ "created_at","updated_at","last_update","timestamp","time"
+];
+
 const $=id=>document.getElementById(id);
 const logBox=$("log");
+
+function parseApiTimestamp(value){
+ if(value===null||value===undefined||value==="")return null;
+ if(typeof value==="number"&&Number.isFinite(value)){
+  return value<1e12?value*1000:value;
+ }
+ if(typeof value==="string"){
+  const trimmed=value.trim();
+  if(/^\d+(\.\d+)?$/.test(trimmed)){
+   const num=Number(trimmed);
+   if(Number.isFinite(num))return num<1e12?num*1000:num;
+  }
+  const parsed=Date.parse(trimmed);
+  if(!Number.isNaN(parsed))return parsed;
+ }
+ return null;
+}
+
+function extractApiStartMs(item,fallbackMs){
+ if(!item||typeof item!=="object")return fallbackMs;
+ for(const key of API_START_FIELDS){
+  if(key in item){
+   const ms=parseApiTimestamp(item[key]);
+   if(ms!==null)return ms;
+  }
+ }
+ return fallbackMs;
+}
+
+function formatTime(dateOrMs){
+ if(!dateOrMs)return"—";
+ const d=dateOrMs instanceof Date?dateOrMs:new Date(dateOrMs);
+ if(Number.isNaN(d.getTime()))return"—";
+ return d.toLocaleTimeString("ru-RU");
+}
+
+function formatDuration(startMs,endMs=Date.now()){
+ if(!startMs)return"";
+ const diffSec=Math.max(0,Math.floor((endMs-startMs)/1000));
+ const h=Math.floor(diffSec/3600);
+ const m=Math.floor((diffSec%3600)/60);
+ const s=diffSec%60;
+ if(h>0)return h+" ч "+m+" мин";
+ if(m>0)return m+" мин "+s+" сек";
+ return s+" сек";
+}
 
 function loadEnabledRegions(){
  const map=new Map(names.map(name=>[name,true]));
@@ -557,6 +627,11 @@ try{
 
 const enabled=loadEnabledRegions();
 const cards=new Map();
+
+// Хранит { startedAt: number|null, endedAt: number|null } для каждого региона
+const alertTiming=new Map(
+ names.map(name=>[name,{startedAt:null,endedAt:null}])
+);
 
 let previousAll=new Set();
 let latestActive=new Set();
@@ -740,7 +815,7 @@ function testVoice(){
 }
 $("testVoice").onclick=testVoice;
 
-function addLog(message,type="normal"){
+function addLog(message,type="normal",timeStr=null){
  const empty=logBox.querySelector(".log-empty");
  if(empty)empty.remove();
 
@@ -749,7 +824,7 @@ function addLog(message,type="normal"){
 
  const time=document.createElement("span");
  time.className="log-time";
- time.textContent=new Date().toLocaleTimeString("ru-RU");
+ time.textContent=timeStr||new Date().toLocaleTimeString("ru-RU");
 
  const text=document.createElement("span");
  text.className="log-message";
@@ -821,6 +896,7 @@ function renderRegion(name){
 
  const on=enabled.get(name);
  const active=on&&latestActive.has(name);
+ const timing=alertTiming.get(name);
 
  button.classList.toggle("enabled",on);
  button.setAttribute("aria-pressed",String(on));
@@ -832,6 +908,21 @@ function renderRegion(name){
  card.querySelector("small").textContent=
   !on?"Отслеживание выключено":
   active?"ВОЗДУШНАЯ ТРЕВОГА":"Нет тревоги";
+
+ const timesEl=card.querySelector(".region-times");
+ if(!on){
+  timesEl.textContent="—";
+ }else if(active){
+  const startText=timing&&timing.startedAt?formatTime(timing.startedAt):"с момента запуска";
+  timesEl.textContent="Начало: "+startText;
+ }else if(timing&&timing.startedAt&&timing.endedAt){
+  const dur=formatDuration(timing.startedAt,timing.endedAt);
+  timesEl.textContent="Начало: "+formatTime(timing.startedAt)+" • Отбой: "+formatTime(timing.endedAt)+(dur?" ("+dur+")":"");
+ }else if(timing&&timing.endedAt){
+  timesEl.textContent="Отбой: "+formatTime(timing.endedAt);
+ }else{
+  timesEl.textContent="Тревог не зафиксировано";
+ }
 }
 
 function renderCurrentAlerts(){
@@ -850,9 +941,21 @@ function renderCurrentAlerts(){
  }
 
  active.forEach(name=>{
+  const timing=alertTiming.get(name);
   const item=document.createElement("div");
   item.className="current-alert";
-  item.textContent="ТРЕВОГА: "+name;
+
+  const title=document.createElement("div");
+  title.textContent="ТРЕВОГА: "+name;
+
+  const meta=document.createElement("span");
+  if(timing&&timing.startedAt){
+   meta.textContent="Начало: "+formatTime(timing.startedAt)+" ("+formatDuration(timing.startedAt)+")";
+  }else{
+   meta.textContent="Время начала фиксируется";
+  }
+
+  item.append(title,meta);
   container.appendChild(item);
  });
 }
@@ -923,7 +1026,11 @@ names.forEach(name=>{
  const small=document.createElement("small");
  small.textContent="Нет тревоги";
 
- card.append(strong,small);
+ const times=document.createElement("span");
+ times.className="region-times";
+ times.textContent="Тревог не зафиксировано";
+
+ card.append(strong,small,times);
  $("regions").appendChild(card);
  cards.set(name,card);
 });
@@ -996,45 +1103,78 @@ async function update(){
    throw new Error("Неверный формат данных");
   }
 
-  const current=new Set(
-   data.alerts
-    .filter(item=>item&&item.alert_type==="air_raid")
-    .map(item=>String(item.location_title||"").trim())
-    .filter(name=>names.includes(name))
-  );
+  const nowMs=Date.now();
+  const nowStr=formatTime(nowMs);
+
+  const apiStartByRegion=new Map();
+  const current=new Set();
+
+  for(const item of data.alerts){
+   if(!item||item.alert_type!=="air_raid")continue;
+   const regionName=String(item.location_title||"").trim();
+   if(!names.includes(regionName))continue;
+   current.add(regionName);
+   const startMs=extractApiStartMs(item,nowMs);
+   const prevApiStart=apiStartByRegion.get(regionName);
+   if(prevApiStart===undefined||startMs<prevApiStart){
+    apiStartByRegion.set(regionName,startMs);
+   }
+  }
 
   latestActive=current;
   lastErrorMessage="";
 
   if(!initialSnapshotLoaded){
+   for(const name of current){
+    const startMs=apiStartByRegion.get(name)??nowMs;
+    alertTiming.set(name,{startedAt:startMs,endedAt:null});
+   }
    previousAll=new Set(current);
    initialSnapshotLoaded=true;
   }else{
+   // Новые тревоги — фиксируем начало из API (или nowMs)
    for(const name of current){
-    if(!previousAll.has(name)&&enabled.get(name)===true){
-     const message=makeSpeechMessage("alert",name);
-     addLog("ТРЕВОГА: "+name,"alert");
-     speak(message);
-     notify("Воздушная тревога",message);
+    if(!previousAll.has(name)){
+     const startMs=apiStartByRegion.get(name)??nowMs;
+     alertTiming.set(name,{startedAt:startMs,endedAt:null});
+     if(enabled.get(name)===true){
+      const message=makeSpeechMessage("alert",name);
+      addLog("ТРЕВОГА: "+name+" (начало в "+formatTime(startMs)+")","alert",nowStr);
+      speak(message);
+      notify("Воздушная тревога",message+" • "+formatTime(startMs));
+     }
+    }else if(apiStartByRegion.has(name)){
+     const existing=alertTiming.get(name)||{startedAt:null,endedAt:null};
+     const apiStart=apiStartByRegion.get(name);
+     if(existing.startedAt===null){
+      alertTiming.set(name,{startedAt:apiStart,endedAt:null});
+     }
     }
    }
 
+   // Отбои — фиксируем конец и длительность
    for(const name of previousAll){
-    if(!current.has(name)&&enabled.get(name)===true){
-     const message=makeSpeechMessage("clear",name);
-     addLog("ОТБОЙ: "+name,"clear");
-     speak(message);
-     notify("Отбой воздушной тревоги",message);
+    if(!current.has(name)){
+     const prevTiming=alertTiming.get(name)||{startedAt:null,endedAt:null};
+     const startedAt=prevTiming.startedAt;
+     alertTiming.set(name,{startedAt,endedAt:nowMs});
+     if(enabled.get(name)===true){
+      const message=makeSpeechMessage("clear",name);
+      const durText=startedAt?" • длительность: "+formatDuration(startedAt,nowMs):"";
+      addLog("ОТБОЙ: "+name+" (конец в "+nowStr+durText+")","clear",nowStr);
+      speak(message);
+      notify("Отбой воздушной тревоги",message+" • "+nowStr);
+     }
     }
    }
 
    previousAll=new Set(current);
   }
 
-  lastSuccessfulUpdate=new Date();
+  lastSuccessfulUpdate=new Date(nowMs);
 
   $("updated").textContent=
-   "Последнее обновление: "+lastSuccessfulUpdate.toLocaleTimeString("ru-RU");
+   "Последнее обновление: "+formatTime(lastSuccessfulUpdate);
 
   setConnection("Подключение работает","#56d6a0");
   renderAllRegions();
