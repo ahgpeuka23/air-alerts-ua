@@ -135,11 +135,12 @@ h2{font-size:17px;margin:0}
 #toggleSettingsPanel{background:#34445e;grid-column:1/-1}
 #testVoice{background:#334b70}
 #notificationButton{background:#34445e}
+#testNotificationButton{background:#2a556e}
 #allOn{background:#176d50}
 #allOff{background:#4b586d}
 #clearLog{background:#34445e;font-size:12px;padding:9px 12px}
 .button-row{display:flex;gap:9px;flex-wrap:wrap}
-.button-row button{flex:1}
+.button-row button{flex:1;min-width:150px}
 
 .voice-info{
  display:flex;
@@ -399,11 +400,12 @@ footer{
  <div class="panel-heading">
   <h2>Голос и уведомления</h2>
  </div>
- <p class="hint">Выбери язык голосовых сообщений в боковом меню справа.</p>
+ <p class="hint">Выбери язык голосовых сообщений в боковом меню справа. Для доставки при закрытой вкладке нужен фоновый Web Push через Worker.</p>
  <div style="height:12px"></div>
  <div class="button-row">
   <button id="testVoice">🔊 Проверить голос</button>
-  <button id="notificationButton">♧ Уведомления</button>
+  <button id="notificationButton">🔔 Разрешить уведомления</button>
+  <button id="testNotificationButton">📨 Тест уведомления</button>
  </div>
  <p class="small-note" id="notificationStatus">Разрешение уведомлений не проверено.</p>
 </section>
@@ -457,12 +459,10 @@ footer{
 
 <section class="panel">
  <div class="panel-heading">
-  <h2>Работа в фоновом режиме</h2>
+  <h2>Работа в фоновом режиме и Web Push</h2>
  </div>
  <p class="hint">
-  При сворачивании страницы Android или браузер могут ограничить её работу.
-  Для надёжного получения уведомлений в фоне необходима отдельная Push-система.
-  Не закрывай страницу, если хочешь продолжать мониторинг.
+  Браузерные уведомления работают при открытой или свёрнутой странице. Чтобы уведомления приходили даже при полностью закрытой вкладке, подключи Web Push (VAPID) в Cloudflare Worker и вынеси Service Worker в отдельный файл <code>sw.js</code>.
  </p>
 </section>
 
@@ -543,6 +543,8 @@ const API_START_FIELDS=[
 
 const $=id=>document.getElementById(id);
 const logBox=$("log");
+
+let swRegistration=null;
 
 function parseApiTimestamp(value){
  if(value===null||value===undefined||value==="")return null;
@@ -628,7 +630,6 @@ try{
 const enabled=loadEnabledRegions();
 const cards=new Map();
 
-// Хранит { startedAt: number|null, endedAt: number|null } для каждого региона
 const alertTiming=new Map(
  names.map(name=>[name,{startedAt:null,endedAt:null}])
 );
@@ -844,6 +845,19 @@ $("clearLog").onclick=()=>{
  logBox.innerHTML='<div class="log-empty">Журнал пуст.</div>';
 };
 
+/* Уведомления (Service Worker + Notification API) */
+async function initServiceWorker(){
+ if(!("serviceWorker" in navigator))return;
+ if(window.location.protocol!=="https:"&&window.location.hostname!=="localhost")return;
+ try{
+  const reg=await navigator.serviceWorker.register("./sw.js");
+  swRegistration=reg;
+ }catch(e){
+  // Если отдельного sw.js нет, спокойно работаем через Notification API
+ }
+}
+initServiceWorker();
+
 function updateNotificationStatus(){
  if(!("Notification" in window)){
   $("notificationStatus").textContent="Браузер не поддерживает уведомления.";
@@ -851,7 +865,7 @@ function updateNotificationStatus(){
  }
 
  const states={
-  granted:"Уведомления разрешены.",
+  granted:"Уведомления разрешены (работают при открытой или свёрнутой странице).",
   denied:"Уведомления заблокированы в настройках браузера.",
   default:"Разрешение на уведомления ещё не выдано."
  };
@@ -875,16 +889,42 @@ async function requestNotifications(){
  updateNotificationStatus();
 }
 
-function notify(title,message){
+async function notify(title,message,tag="air-alert"){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
+ const options={
+  body:message,
+  tag,
+  renotify:true
+ };
  try{
-  new Notification(title,{body:message});
+  if(swRegistration&&typeof swRegistration.showNotification==="function"){
+   await swRegistration.showNotification(title,options);
+   return;
+  }
+  if("serviceWorker" in navigator&&navigator.serviceWorker.ready){
+   const readyReg=await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise(resolve=>setTimeout(()=>resolve(null),800))
+   ]);
+   if(readyReg&&typeof readyReg.showNotification==="function"){
+    await readyReg.showNotification(title,options);
+    return;
+   }
+  }
+  new Notification(title,options);
  }catch(error){
   console.error("Notification error:",error);
  }
 }
 
 $("notificationButton").onclick=requestNotifications;
+$("testNotificationButton").onclick=async()=>{
+ await requestNotifications();
+ if("Notification" in window&&Notification.permission==="granted"){
+  await notify("Тест уведомления","Система мониторинга тревог готова к работе.","test-alert");
+  addLog("Отправлено тестовое уведомление");
+ }
+};
 updateNotificationStatus();
 
 function renderRegion(name){
@@ -1132,7 +1172,6 @@ async function update(){
    previousAll=new Set(current);
    initialSnapshotLoaded=true;
   }else{
-   // Новые тревоги — фиксируем начало из API (или nowMs)
    for(const name of current){
     if(!previousAll.has(name)){
      const startMs=apiStartByRegion.get(name)??nowMs;
@@ -1141,7 +1180,7 @@ async function update(){
       const message=makeSpeechMessage("alert",name);
       addLog("ТРЕВОГА: "+name+" (начало в "+formatTime(startMs)+")","alert",nowStr);
       speak(message);
-      notify("Воздушная тревога",message+" • "+formatTime(startMs));
+      notify("Воздушная тревога",message+" • "+formatTime(startMs),"alert-"+name);
      }
     }else if(apiStartByRegion.has(name)){
      const existing=alertTiming.get(name)||{startedAt:null,endedAt:null};
@@ -1152,7 +1191,6 @@ async function update(){
     }
    }
 
-   // Отбои — фиксируем конец и длительность
    for(const name of previousAll){
     if(!current.has(name)){
      const prevTiming=alertTiming.get(name)||{startedAt:null,endedAt:null};
@@ -1163,7 +1201,7 @@ async function update(){
       const durText=startedAt?" • длительность: "+formatDuration(startedAt,nowMs):"";
       addLog("ОТБОЙ: "+name+" (конец в "+nowStr+durText+")","clear",nowStr);
       speak(message);
-      notify("Отбой воздушной тревоги",message+" • "+nowStr);
+      notify("Отбой воздушной тревоги",message+" • "+nowStr,"clear-"+name);
      }
     }
    }
