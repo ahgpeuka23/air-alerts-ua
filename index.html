@@ -11,150 +11,239 @@
 :root{
  --bg:#0b1220;
  --panel:#151f32;
- --panel2:#1c2940;
+ --panel2:#202d43;
  --border:#2b3a54;
  --text:#f4f7fc;
  --muted:#9eacc2;
  --green:#19b879;
  --red:#e34b59;
  --blue:#3988e8;
- --purple:#9270e8;
- --orange:#e9aa42;
+ --yellow:#e9aa42;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:
- radial-gradient(ellipse at top,#172944 0%,var(--bg) 55%);
- color:var(--text);font-family:Arial,sans-serif;
- min-height:100vh
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(ellipse at top,#1a2d49 0%,var(--bg) 58%);
+ color:var(--text);
+ font-family:Arial,sans-serif
 }
 button,select{font:inherit}
 button{
- border:0;border-radius:11px;padding:12px 16px;
- font-weight:700;cursor:pointer;transition:.18s;
- color:white
+ border:0;
+ border-radius:11px;
+ padding:12px 15px;
+ color:white;
+ font-weight:700;
+ cursor:pointer;
+ transition:background .18s,transform .18s;
 }
 button:active{transform:scale(.98)}
 button:focus-visible{outline:3px solid white;outline-offset:3px}
+
 header{
- padding:25px 16px 22px;text-align:center;
- background:linear-gradient(135deg,#172944,#111b2d);
+ padding:24px 15px;
+ text-align:center;
+ background:linear-gradient(135deg,#192c47,#111b2d);
  border-bottom:1px solid var(--border)
 }
 .brand{
- display:flex;justify-content:center;align-items:center;
- gap:10px;margin-bottom:8px
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:11px
 }
 .brand-icon{
- width:42px;height:42px;border-radius:13px;
+ width:43px;height:43px;
  display:grid;place-items:center;
- background:#263d5d;font-size:23px
+ border-radius:13px;
+ background:#294363;
+ font-size:23px
 }
-h1{font-size:clamp(20px,4vw,29px);margin:0;letter-spacing:.4px}
-header p{color:var(--muted);font-size:13px;margin:9px 0 0}
+h1{font-size:clamp(19px,4vw,28px);margin:0}
+header p{font-size:13px;color:var(--muted);margin:10px 0 0}
 #connection{
- display:inline-flex;align-items:center;gap:7px;
- margin-top:15px;padding:7px 12px;border-radius:30px;
- background:#26334a;color:#ffd166;font-size:12px
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ margin-top:15px;
+ padding:8px 13px;
+ border-radius:30px;
+ background:#26334a;
+ color:#ffd166;
+ font-size:12px
 }
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+
 main{max-width:1050px;margin:auto;padding:17px}
 .panel{
- background:linear-gradient(145deg,var(--panel),#121c2e);
+ padding:17px;
+ margin-bottom:15px;
  border:1px solid var(--border);
- border-radius:17px;padding:17px;margin-bottom:15px;
+ border-radius:17px;
+ background:linear-gradient(145deg,var(--panel),#121c2e);
  box-shadow:0 8px 25px #0002
 }
 .panel-heading{
- display:flex;align-items:center;justify-content:space-between;
- gap:10px;margin-bottom:13px
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:13px
 }
 h2{font-size:17px;margin:0}
 .eyebrow{
- font-size:10px;letter-spacing:1.4px;color:var(--muted);
- text-transform:uppercase;margin-bottom:7px
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:1.4px;
+ text-transform:uppercase;
+ margin-bottom:8px
 }
+.hint,.small-note{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.55
+}
+.small-note{margin:12px 0 0}
+
 #statusPanel{text-align:center;padding:22px 15px}
 .status-icon{
- width:54px;height:54px;margin:0 auto 12px;
- border-radius:17px;display:grid;place-items:center;
- background:#26334a;font-size:27px
+ width:55px;height:55px;
+ display:grid;place-items:center;
+ margin:0 auto 12px;
+ border-radius:17px;
+ background:#26334a;
+ font-size:27px
 }
 #status{
  font-size:clamp(17px,3.5vw,23px);
- font-weight:800;line-height:1.35
+ font-weight:800;
+ line-height:1.4
 }
 #updated{font-size:12px;color:var(--muted);margin-top:9px}
 .status-normal #status{color:#56d6a0}
 .status-alert #status{color:#ff6875}
 .status-stopped #status{color:#ffd166}
+
 .actions{
- display:grid;grid-template-columns:1fr 1fr;gap:10px
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px
 }
 #start{background:linear-gradient(135deg,#1dbd7d,#118657)}
 #stop{background:linear-gradient(135deg,#ed5963,#bd3544)}
-#start,#stop{min-height:50px}
 #toggleMenus{background:#34445e;grid-column:1/-1}
 #testVoice{background:#334b70}
 #notificationButton{background:#34445e}
 #allOn{background:#176d50}
 #allOff{background:#4b586d}
+#clearLog{background:#34445e;font-size:12px;padding:9px 12px}
 .button-row{display:flex;gap:9px;flex-wrap:wrap}
 .button-row button{flex:1}
-.small-note{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+
 .voice-info{
- display:flex;align-items:center;gap:10px;
- margin-top:12px;padding:11px;border-radius:11px;
- background:#202d43;color:var(--muted);font-size:12px
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-top:12px;
+ padding:11px;
+ border-radius:11px;
+ background:#202d43;
+ color:var(--muted);
+ font-size:12px
 }
-.voice-light{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
-select{
- width:100%;padding:13px;border-radius:10px;
- color:white;background:#202d43;border:1px solid #3a4a65
+.voice-light{
+ width:9px;height:9px;
+ border-radius:50%;
+ background:var(--green);
+ flex:none
 }
-#settingsPanel{overflow:hidden}
+
 #settings{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
  gap:8px
 }
 .region-toggle{
- background:#344158;color:#e6edf7;text-align:left;
- display:flex;justify-content:space-between;align-items:center;
- gap:8px;padding:12px;font-size:12px
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:12px;
+ background:#344158;
+ color:#e6edf7;
+ text-align:left;
+ font-size:12px
 }
 .region-toggle.enabled{background:#145c47}
 .state{
- font-size:10px;padding:4px 7px;border-radius:20px;
- background:#ffffff18;white-space:nowrap
+ padding:4px 7px;
+ border-radius:20px;
+ background:#ffffff18;
+ font-size:10px;
+ white-space:nowrap
 }
+
 #regions{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
  gap:9px
 }
 .region{
- position:relative;padding:14px 12px;border-radius:12px;
- background:#202d43;border:1px solid #30405a;
- min-height:75px;overflow:hidden
+ position:relative;
+ min-height:75px;
+ padding:14px 12px;
+ overflow:hidden;
+ border:1px solid #30405a;
+ border-radius:12px;
+ background:#202d43
 }
 .region:before{
- content:"";position:absolute;left:0;top:0;bottom:0;
- width:3px;background:#35bb83
+ content:"";
+ position:absolute;
+ left:0;top:0;bottom:0;
+ width:3px;
+ background:#35bb83
 }
 .region.active{background:#512833;border-color:#93414b}
 .region.active:before{background:#f05260}
 .region.muted{opacity:.48}
-.region strong{font-size:13px;display:block;padding-left:3px}
+.region strong{display:block;padding-left:3px;font-size:13px}
 .region small{
- display:block;margin-top:8px;color:#aab8cc;
- font-size:11px;padding-left:3px
+ display:block;
+ margin-top:8px;
+ padding-left:3px;
+ color:#aab8cc;
+ font-size:11px
 }
 .region.active small{color:#ff9ca4}
-#log{
- min-height:60px;max-height:310px;overflow:auto
+
+#currentAlerts{display:grid;gap:8px}
+.current-alert{
+ padding:12px;
+ border:1px solid #93414b;
+ border-radius:11px;
+ background:#512833;
+ font-size:13px;
+ font-weight:bold
 }
+.current-empty{
+ padding:15px;
+ border-radius:10px;
+ background:#202d43;
+ color:var(--muted);
+ text-align:center;
+ font-size:13px
+}
+
+#log{min-height:60px;max-height:310px;overflow:auto}
 .log-entry{
- display:flex;gap:10px;padding:11px 0;
- border-bottom:1px solid #2b3a50;font-size:13px;line-height:1.4
+ display:flex;
+ gap:10px;
+ padding:11px 0;
+ border-bottom:1px solid #2b3a50;
+ font-size:13px;
+ line-height:1.4
 }
 .log-entry:last-child{border-bottom:0}
 .log-time{color:var(--muted);font-size:11px;white-space:nowrap}
@@ -162,63 +251,92 @@ select{
 .log-empty{text-align:center;color:var(--muted);padding:15px;font-size:13px}
 .log-alert{color:#ff7b86}
 .log-clear{color:#6dd8a9}
-#clearLog{background:#34445e;font-size:12px;padding:9px 12px}
-#currentAlerts{display:grid;gap:8px}
-.current-alert{
- background:#512833;border:1px solid #93414b;
- border-radius:11px;padding:12px;font-size:13px;font-weight:bold
-}
-.current-empty{
- color:var(--muted);text-align:center;padding:15px;
- background:#202d43;border-radius:10px;font-size:13px
-}
-.hint{font-size:12px;color:var(--muted);line-height:1.55}
+
 .section-toggle{
- width:100%;background:none;color:var(--text);
- display:flex;justify-content:space-between;align-items:center;
- padding:0;text-align:left
+ width:100%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0;
+ background:none;
+ color:var(--text);
+ text-align:left
 }
 .section-toggle span:last-child{color:var(--muted)}
 .hidden{display:none!important}
+
+select{
+ width:100%;
+ padding:13px;
+ border:1px solid #3a4a65;
+ border-radius:10px;
+ background:#202d43;
+ color:white
+}
+
 footer{
- max-width:1050px;margin:auto;padding:10px 18px 25px;
- text-align:center;color:#8291a8;font-size:11px;line-height:1.5
+ max-width:1050px;
+ margin:auto;
+ padding:10px 18px 25px;
+ color:#8291a8;
+ text-align:center;
+ font-size:11px;
+ line-height:1.5
 }
 
 /* Боковое меню языка */
 #voiceMenuButton{
- position:fixed;right:0;top:40%;z-index:1001;
- background:var(--blue);color:white;border-radius:12px 0 0 12px;
- padding:16px 11px;writing-mode:vertical-rl;
- box-shadow:0 4px 16px #0007;font-size:12px
+ position:fixed;
+ right:0;top:40%;
+ z-index:1001;
+ padding:16px 11px;
+ border-radius:12px 0 0 12px;
+ background:var(--blue);
+ writing-mode:vertical-rl;
+ box-shadow:0 4px 16px #0007;
+ font-size:12px
 }
 #voiceDrawer{
- position:fixed;right:0;top:0;bottom:0;width:min(310px,87vw);
- background:#17243a;z-index:1002;padding:24px;
+ position:fixed;
+ top:0;right:0;bottom:0;
+ z-index:1002;
+ width:min(310px,87vw);
+ padding:24px;
+ overflow-y:auto;
+ background:#17243a;
  box-shadow:-8px 0 25px #0008;
- transform:translateX(110%);transition:transform .25s ease;
- overflow-y:auto
+ transform:translateX(110%);
+ transition:transform .25s ease
 }
 #voiceDrawer.open{transform:translateX(0)}
 #voiceDrawer h2{margin:40px 0 12px}
 #closeVoiceMenu{
- position:absolute;right:17px;top:17px;
- background:#35465e;font-size:18px;padding:8px 12px
+ position:absolute;
+ right:17px;top:17px;
+ padding:8px 12px;
+ background:#35465e;
+ font-size:18px
 }
 .language-option{
- display:block;width:100%;margin:10px 0;
- background:#2a3b55;text-align:left;padding:15px;
- border:1px solid transparent
+ display:block;
+ width:100%;
+ margin:10px 0;
+ padding:15px;
+ border:1px solid transparent;
+ background:#2a3b55;
+ text-align:left
 }
 .language-option.selected{
- background:#145c47;border-color:#42c995
+ border-color:#42c995;
+ background:#145c47
 }
-#currentLanguage{
- color:#aab8cc;font-size:12px;margin-top:16px
-}
+#currentLanguage{color:#aab8cc;font-size:12px;margin-top:16px}
 #drawerOverlay{
- position:fixed;inset:0;background:#0009;
- z-index:1000;display:none
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ display:none;
+ background:#0009
 }
 #drawerOverlay.visible{display:block}
 
@@ -226,8 +344,7 @@ footer{
  main{padding:10px}
  .panel{padding:13px;border-radius:14px}
  header{padding:20px 12px}
- #settings{grid-template-columns:1fr 1fr}
- #regions{grid-template-columns:1fr 1fr}
+ #settings,#regions{grid-template-columns:1fr 1fr}
  .region{padding:12px 9px}
  .region strong{font-size:12px}
  .region small{font-size:10px}
@@ -235,8 +352,7 @@ footer{
  #voiceMenuButton{top:36%;font-size:11px}
 }
 @media(max-width:360px){
- #settings,#regions{grid-template-columns:1fr}
- .actions{grid-template-columns:1fr}
+ #settings,#regions,.actions{grid-template-columns:1fr}
  #toggleMenus{grid-column:auto}
 }
 </style>
@@ -250,7 +366,10 @@ footer{
   <h1>ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ</h1>
  </div>
  <p>Система мониторинга воздушных тревог по регионам</p>
- <div id="connection"><span class="dot"></span><span>Ожидание подключения</span></div>
+ <div id="connection">
+  <span class="dot"></span>
+  <span id="connectionText">Ожидание подключения</span>
+ </div>
 </header>
 
 <main>
@@ -281,13 +400,13 @@ footer{
  <div class="panel-heading">
   <h2>Голос и уведомления</h2>
  </div>
- <div class="hint">Выбери язык голосовых сообщений в боковом меню справа.</div>
+ <p class="hint">Выбери язык голосовых сообщений в боковом меню справа.</p>
  <div style="height:12px"></div>
  <div class="button-row">
   <button id="testVoice">🔊 Проверить голос</button>
   <button id="notificationButton">♧ Уведомления</button>
  </div>
- <p class="small-note" id="notificationStatus">Разрешение браузерных уведомлений не проверено.</p>
+ <p class="small-note" id="notificationStatus">Разрешение уведомлений не проверено.</p>
 </section>
 
 <div id="settingsPanel">
@@ -297,8 +416,8 @@ footer{
   </div>
   <p class="hint">
    Выбирай регионы, за которыми нужно следить. Отключённые регионы
-   не будут учитываться в текущей обстановке, журнале и голосовых сообщениях.
-   Настройка не отключает официальные сигналы тревоги.
+   не учитываются в текущей обстановке, журнале и голосовых сообщениях.
+   Это не отключает официальные сигналы тревоги.
   </p>
   <div class="button-row" style="margin:14px 0">
    <button id="allOn">✓ Включить все</button>
@@ -362,19 +481,19 @@ footer{
  <button id="closeVoiceMenu">✕</button>
  <h2>Язык голосовых оповещений</h2>
  <p class="hint">Выбери язык, на котором будут звучать сообщения.</p>
-
  <button class="language-option" data-lang="uk-UA">🇺🇦 Украинский</button>
  <button class="language-option" data-lang="ru-RU">Русский</button>
  <button class="language-option" data-lang="en-US">🇬🇧 English</button>
-
  <div id="currentLanguage">Выбран: Украинский</div>
 </aside>
 
 <script>
 "use strict";
 
+/* Адрес Cloudflare Worker */
 const WORKER_URL="https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 
+/* Регионы */
 const names=[
 "Вінницька область","Волинська область","Дніпропетровська область",
 "Житомирська область","Закарпатська область","Запорізька область",
@@ -413,10 +532,13 @@ const regionNames={
 };
 
 const languageNames={
-"uk-UA":"Украинский",
-"ru-RU":"Русский",
-"en-US":"English"
+ "uk-UA":"Украинский",
+ "ru-RU":"Русский",
+ "en-US":"English"
 };
+
+const $=id=>document.getElementById(id);
+const logBox=$("log");
 
 let voiceLanguage="uk-UA";
 try{
@@ -424,12 +546,10 @@ try{
  if(languageNames[saved])voiceLanguage=saved;
 }catch(e){}
 
-const enabled=new Map(names.map(n=>[n,true]));
+const enabled=new Map(names.map(name=>[name,true]));
 const cards=new Map();
 
-const $=id=>document.getElementById(id);
-
-let previous=new Set();
+let previousAll=new Set();
 let latestActive=new Set();
 let timer=null;
 let running=false;
@@ -438,12 +558,20 @@ let updateInProgress=false;
 let speechQueue=[];
 let speaking=false;
 let speechSession=0;
+let requestController=null;
+let requestNumber=0;
+let lastSuccessfulUpdate=null;
 
 const voiceDrawer=$("voiceDrawer");
 const drawerOverlay=$("drawerOverlay");
 
-/* Боковое меню языка */
+/* Отображение статуса подключения */
+function setConnection(message,color="#ffd166"){
+ $("connectionText").textContent=message;
+ $("connection").style.color=color;
+}
 
+/* Языковое меню */
 function openVoiceMenu(){
  voiceDrawer.classList.add("open");
  drawerOverlay.classList.add("visible");
@@ -464,13 +592,27 @@ function updateLanguageButtons(){
  $("currentLanguage").textContent="Выбран: "+languageNames[voiceLanguage];
 }
 
-/* Голосовая очередь */
+document.querySelectorAll(".language-option").forEach(button=>{
+ button.onclick=()=>{
+  voiceLanguage=button.dataset.lang;
+  try{
+   localStorage.setItem("alertVoiceLanguage",voiceLanguage);
+  }catch(e){}
+  clearSpeechQueue();
+  updateLanguageButtons();
+  closeVoiceMenu();
+ };
+});
+updateLanguageButtons();
 
+/* Голосовые сообщения */
 function clearSpeechQueue(){
  speechQueue=[];
  speechSession++;
  speaking=false;
- if("speechSynthesis" in window)speechSynthesis.cancel();
+ if("speechSynthesis" in window){
+  try{speechSynthesis.cancel()}catch(e){}
+ }
 }
 
 function speak(message){
@@ -514,8 +656,7 @@ function processSpeech(){
   }
  };
 
- utterance.onerror=event=>{
-  console.error("Speech error:",event);
+ utterance.onerror=()=>{
   if(session!==speechSession)return;
   speaking=false;
   processSpeech();
@@ -527,7 +668,7 @@ function processSpeech(){
  try{
   speechSynthesis.speak(utterance);
  }catch(error){
-  console.error(error);
+  console.error("Speech error:",error);
   speaking=false;
   processSpeech();
  }
@@ -589,25 +730,9 @@ function testVoice(){
 
  speak(messages[voiceLanguage]);
 }
+$("testVoice").onclick=testVoice;
 
-/* Смена языка */
-
-document.querySelectorAll(".language-option").forEach(button=>{
- button.onclick=()=>{
-  voiceLanguage=button.dataset.lang;
-  try{
-   localStorage.setItem("alertVoiceLanguage",voiceLanguage);
-  }catch(e){}
-  clearSpeechQueue();
-  updateLanguageButtons();
-  closeVoiceMenu();
- };
-});
-
-updateLanguageButtons();
-
-/* Журнал */
-
+/* Журнал событий */
 function addLog(message,type="normal"){
  const empty=logBox.querySelector(".log-empty");
  if(empty)empty.remove();
@@ -626,7 +751,7 @@ function addLog(message,type="normal"){
  text.textContent=message;
 
  entry.append(time,text);
- $("log").prepend(entry);
+ logBox.prepend(entry);
 
  while(logBox.children.length>100){
   logBox.lastChild.remove();
@@ -637,18 +762,19 @@ $("clearLog").onclick=()=>{
  logBox.innerHTML='<div class="log-empty">Журнал пуст.</div>';
 };
 
-/* Уведомления браузера */
-
+/* Браузерные уведомления */
 function updateNotificationStatus(){
  if(!("Notification" in window)){
   $("notificationStatus").textContent="Браузер не поддерживает уведомления.";
   return;
  }
+
  const states={
   granted:"Уведомления разрешены.",
   denied:"Уведомления заблокированы в настройках браузера.",
   default:"Разрешение на уведомления ещё не выдано."
  };
+
  $("notificationStatus").textContent=states[Notification.permission];
 }
 
@@ -657,11 +783,12 @@ async function requestNotifications(){
   updateNotificationStatus();
   return;
  }
+
  if(Notification.permission==="default"){
   try{
    await Notification.requestPermission();
-  }catch(e){
-   console.error(e);
+  }catch(error){
+   console.error("Notification permission:",error);
   }
  }
  updateNotificationStatus();
@@ -671,16 +798,15 @@ function notify(title,message){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
  try{
   new Notification(title,{body:message});
- }catch(e){
-  console.error("Notification error:",e);
+ }catch(error){
+  console.error("Notification error:",error);
  }
 }
 
 $("notificationButton").onclick=requestNotifications;
 updateNotificationStatus();
 
-/* Создание переключателей регионов */
-
+/* Переключатели регионов */
 function renderRegion(name){
  const card=cards.get(name);
  const button=[...$("settings").children].find(
@@ -697,6 +823,7 @@ function renderRegion(name){
 
  card.classList.toggle("active",active);
  card.classList.toggle("muted",!on);
+
  card.querySelector("small").textContent=
   !on?"Отслеживание выключено":
   active?"ВОЗДУШНАЯ ТРЕВОГА":"Нет тревоги";
@@ -706,7 +833,7 @@ function renderCurrentAlerts(){
  const container=$("currentAlerts");
  container.innerHTML="";
 
- const active=names.filter(n=>enabled.get(n)&&latestActive.has(n));
+ const active=names.filter(name=>enabled.get(name)&&latestActive.has(name));
  $("activeCount").textContent=active.length+" тревог";
 
  if(!active.length){
@@ -720,7 +847,7 @@ function renderCurrentAlerts(){
  active.forEach(name=>{
   const item=document.createElement("div");
   item.className="current-alert";
-  item.textContent="🔴 "+name+" — ВОЗДУШНАЯ ТРЕВОГА";
+  item.textContent="ТРЕВОГА: "+name;
   container.appendChild(item);
  });
 }
@@ -729,7 +856,7 @@ function renderAllRegions(){
  names.forEach(renderRegion);
  renderCurrentAlerts();
 
- const count=names.filter(n=>enabled.get(n)&&latestActive.has(n)).length;
+ const count=names.filter(name=>enabled.get(name)&&latestActive.has(name)).length;
  const statusPanel=$("statusPanel");
 
  statusPanel.classList.remove("status-normal","status-alert","status-stopped");
@@ -737,25 +864,23 @@ function renderAllRegions(){
  if(!running){
   statusPanel.classList.add("status-stopped");
   $("statusIcon").textContent="Ⅱ";
+  $("status").textContent="МОНИТОРИНГ ОСТАНОВЛЕН";
+ }else if(!initialSnapshotLoaded){
+  statusPanel.classList.add("status-stopped");
+  $("statusIcon").textContent="◉";
+  $("status").textContent="ПОЛУЧЕНИЕ ДАННЫХ...";
  }else if(count){
   statusPanel.classList.add("status-alert");
   $("statusIcon").textContent="⚠";
+  $("status").textContent="ТРЕВОГА В "+count+" ВЫБРАННЫХ РЕГИОНАХ";
  }else{
   statusPanel.classList.add("status-normal");
   $("statusIcon").textContent="✓";
- }
-
- if(!running){
-  $("status").textContent="МОНИТОРИНГ ОСТАНОВЛЕН";
- }else if(!initialSnapshotLoaded){
-  $("status").textContent="ПОЛУЧЕНИЕ ДАННЫХ...";
- }else{
-  $("status").textContent=count
-   ?"ТРЕВОГА В "+count+" ВЫБРАННЫХ РЕГИОНАХ"
-   :"В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ";
+  $("status").textContent="В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ";
  }
 }
 
+/* Создание карточек и кнопок */
 names.forEach(name=>{
  const button=document.createElement("button");
  button.type="button";
@@ -774,8 +899,6 @@ names.forEach(name=>{
 
  button.onclick=()=>{
   enabled.set(name,!enabled.get(name));
-  renderRegion(name);
-  renderCurrentAlerts();
   renderAllRegions();
  };
 
@@ -805,8 +928,7 @@ $("allOff").onclick=()=>{
  renderAllRegions();
 };
 
-/* Сворачивание меню регионов */
-
+/* Скрытие меню регионов */
 let menusHidden=false;
 
 $("toggleMenus").onclick=()=>{
@@ -821,36 +943,47 @@ $("toggleMenus").onclick=()=>{
 };
 
 /* Получение данных с Worker */
-
 async function update(){
  if(!running||updateInProgress)return;
+
  updateInProgress=true;
+ const thisRequest=++requestNumber;
+ requestController=new AbortController();
+
+ const timeout=setTimeout(()=>{
+  if(requestController)requestController.abort();
+ },15000);
 
  try{
   const response=await fetch(WORKER_URL+"?t="+Date.now(),{
    method:"GET",
    mode:"cors",
    cache:"no-store",
-   headers:{"Accept":"application/json"}
+   headers:{"Accept":"application/json"},
+   signal:requestController.signal
   });
 
-  if(!running)return;
-  if(!response.ok)throw new Error("HTTP "+response.status);
+  if(!running||thisRequest!==requestNumber)return;
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status);
+  }
 
   const contentType=response.headers.get("content-type")||"";
-  if(!contentType.includes("application/json")){
+  if(!contentType.toLowerCase().includes("application/json")){
    throw new Error("Сервер вернул не JSON");
   }
 
   const data=await response.json();
-  if(!running)return;
-  if(!Array.isArray(data.alerts)){
+
+  if(!running||thisRequest!==requestNumber)return;
+
+  if(!data||!Array.isArray(data.alerts)){
    throw new Error("Неверный формат данных");
   }
 
-  // Все активные тревоги в поддерживаемых регионах.
-  // Не фильтруем по настройкам пользователя здесь:
-  // так повторное включение региона не создаст ложную тревогу.
+  // Получаем все активные тревоги в 23 поддерживаемых регионах.
+  // Настройки пользователя здесь не применяются.
   const current=new Set(
    data.alerts
     .filter(item=>item&&item.alert_type==="air_raid")
@@ -861,14 +994,13 @@ async function update(){
   latestActive=current;
 
   if(!initialSnapshotLoaded){
-   // Первый снимок только отображаем, без озвучивания.
-   previous=new Set(current);
+   // Первый снимок показываем без голосовых сообщений.
+   previousAll=new Set(current);
    initialSnapshotLoaded=true;
-   renderAllRegions();
   }else{
-   // Новые тревоги
+   // Новые тревоги.
    for(const name of current){
-    if(!previous.has(name)&&enabled.get(name)===true){
+    if(!previousAll.has(name)&&enabled.get(name)===true){
      const message=makeSpeechMessage("alert",name);
      addLog("ТРЕВОГА: "+name,"alert");
      speak(message);
@@ -876,8 +1008,8 @@ async function update(){
     }
    }
 
-   // Отбои
-   for(const name of previous){
+   // Отбои.
+   for(const name of previousAll){
     if(!current.has(name)&&enabled.get(name)===true){
      const message=makeSpeechMessage("clear",name);
      addLog("ОТБОЙ: "+name,"clear");
@@ -886,40 +1018,48 @@ async function update(){
     }
    }
 
-   previous=new Set(current);
-   renderAllRegions();
+   // Храним все регионы, а не только выбранные.
+   previousAll=new Set(current);
   }
+
+  lastSuccessfulUpdate=new Date();
 
   $("updated").textContent=
-   "Последнее обновление: "+new Date().toLocaleTimeString("ru-RU");
+   "Последнее обновление: "+lastSuccessfulUpdate.toLocaleTimeString("ru-RU");
 
-  $("connection").innerHTML='<span class="dot"></span><span>Подключение работает</span>';
-  $("connection").style.color="#56d6a0";
+  setConnection("Подключение работает","#56d6a0");
+  renderAllRegions();
 
  }catch(error){
-  if(running){
+  if(running&&thisRequest===requestNumber){
    console.error("Update error:",error);
-   $("connection").innerHTML=
-    '<span class="dot"></span><span>Ошибка подключения: '+error.message+'</span>';
-   $("connection").style.color="#ff7777";
-   $("status").textContent="НЕТ АКТУАЛЬНЫХ ДАННЫХ";
+
+   const message=error.name==="AbortError"
+    ?"Превышено время ожидания ответа"
+    :error.message||"Неизвестная ошибка";
+
+   setConnection("Ошибка: "+message,"#ff7777");
+   $("status").textContent="НЕ УДАЛОСЬ ПОЛУЧИТЬ ДАННЫЕ";
   }
  }finally{
-  updateInProgress=false;
+  clearTimeout(timeout);
+
+  if(thisRequest===requestNumber){
+   updateInProgress=false;
+   requestController=null;
+  }
  }
 }
 
 /* Запуск мониторинга */
-
-$("start").onclick=async()=>{
+$("start").onclick=()=>{
  if(running)return;
 
  running=true;
  initialSnapshotLoaded=false;
- previous=new Set();
+ previousAll=new Set();
 
- $("connection").innerHTML='<span class="dot"></span><span>Подключение...</span>';
- $("connection").style.color="#ffd166";
+ setConnection("Подключение...","#ffd166");
 
  const message=makeMonitoringMessage("start");
  addLog(message);
@@ -927,47 +1067,48 @@ $("start").onclick=async()=>{
 
  renderAllRegions();
 
- await requestNotifications();
+ // Запрос разрешения не блокирует загрузку данных.
+ requestNotifications();
 
- if(!running)return;
-
+ // Запрос данных запускается сразу.
  update();
+
+ if(timer)clearInterval(timer);
  timer=setInterval(update,30000);
 };
 
 /* Остановка мониторинга */
-
 $("stop").onclick=()=>{
  if(!running)return;
 
  running=false;
+ requestNumber++;
 
  if(timer){
   clearInterval(timer);
   timer=null;
  }
 
- // Не оставляем в очереди старые тревоги.
+ if(requestController){
+  requestController.abort();
+  requestController=null;
+ }
+
+ updateInProgress=false;
+
+ // Убираем старые сообщения из очереди.
  clearSpeechQueue();
 
  const message=makeMonitoringMessage("stop");
 
- $("connection").innerHTML=
-  '<span class="dot"></span><span>Мониторинг остановлен</span>';
- $("connection").style.color="#ffd166";
-
+ setConnection("Мониторинг остановлен","#ffd166");
  addLog(message);
  speak(message);
 
  renderAllRegions();
 };
 
-/* Кнопка проверки голоса */
-
-$("testVoice").onclick=testVoice;
-
 /* Начальное состояние */
-
 renderAllRegions();
 </script>
 
