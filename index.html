@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Воздушная тревога Украины</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 12px;background:#17243a}
+h1{font-size:25px;margin:0 0 8px}
+#connection{color:#ffd166;font-size:14px}
+main{max-width:1100px;margin:auto;padding:16px}
+.summary{padding:16px;background:#1c2b42;border-radius:12px;text-align:center;margin-bottom:16px}
+#status{font-size:22px;font-weight:bold}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+#start{background:#20b26b;color:white}
+#stop{background:#d94b4b;color:white}
+#regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.region{padding:15px 8px;border-radius:10px;text-align:center;background:#26364c;font-size:14px}
+.region.active{background:#a52e37}
+.region small{display:block;margin-top:7px}
+h2{font-size:19px;margin-top:25px}
+#log{background:#1c2b42;padding:12px;border-radius:10px;min-height:80px}
+.log-entry{padding:8px 0;border-bottom:1px solid #35445a;font-size:14px}
+footer{text-align:center;color:#aab5c5;font-size:12px;padding:22px}
+</style>
+</head>
+<body>
+<header>
+<h1>ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ</h1>
+<div id="connection">Ожидание подключения</div>
+</header>
+
+<main>
+<div class="summary">
+<div id="status">ДАННЫЕ ЕЩЁ НЕ ПОЛУЧЕНЫ</div>
+<div id="updated">Последнее обновление: —</div>
+</div>
+
+<div class="controls">
+<button id="start">ВКЛЮЧИТЬ МОНИТОРИНГ</button>
+<button id="stop">ОСТАНОВИТЬ</button>
+</div>
+
+<div id="regions"></div>
+
+<h2>Журнал событий</h2>
+<div id="log">Событий пока нет.</div>
+</main>
+
+<footer>
+Сервис является вспомогательным и не заменяет официальные оповещения.
+</footer>
+
+<script>
+const WORKER_URL = "WORKER_URL_ДОБАВИМ_ПОЗЖЕ";
+
+const names = [
+"Вінницька область","Волинська область","Дніпропетровська область",
+"Донецька область","Житомирська область","Закарпатська область",
+"Запорізька область","Івано-Франківська область","Київська область",
+"Кіровоградська область","Луганська область","Львівська область",
+"Миколаївська область","Одеська область","Полтавська область",
+"Рівненська область","Сумська область","Тернопільська область",
+"Харківська область","Херсонська область","Хмельницька область",
+"Черкаська область","Чернівецька область","Чернігівська область",
+"м. Київ"
+];
+
+const regions = document.getElementById("regions");
+const logBox = document.getElementById("log");
+const statusBox = document.getElementById("status");
+const connection = document.getElementById("connection");
+const updated = document.getElementById("updated");
+
+const cards = new Map();
+let previous = new Set();
+let timer = null;
+let running = false;
+let speechQueue = [];
+let speaking = false;
+
+names.forEach(name => {
+  const card = document.createElement("div");
+  card.className = "region";
+  card.innerHTML = `<strong>${name}</strong><small>Нет тревоги</small>`;
+  regions.appendChild(card);
+  cards.set(name, card);
+});
+
+function addLog(message) {
+  if (logBox.textContent === "Событий пока нет.") logBox.textContent = "";
+  const entry = document.createElement("div");
+  entry.className = "log-entry";
+  entry.textContent = new Date().toLocaleTimeString("ru-RU") + " — " + message;
+  logBox.prepend(entry);
+  while (logBox.children.length > 100) logBox.lastChild.remove();
+}
+
+function speak(message) {
+  if (!("speechSynthesis" in window)) return;
+  speechQueue.push(message);
+  processSpeech();
+}
+
+function processSpeech() {
+  if (speaking || speechQueue.length === 0) return;
+  speaking = true;
+  const message = speechQueue.shift();
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = "uk-UA";
+  utterance.onend = utterance.onerror = () => {
+    speaking = false;
+    processSpeech();
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function normalizeName(name) {
+  return String(name || "").trim();
+}
+
+async function update() {
+  try {
+    const response = await fetch(WORKER_URL + "?t=" + Date.now(), {
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
+    });
+
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const type = response.headers.get("content-type") || "";
+    if (!type.includes("application/json")) {
+      throw new Error("Сервер вернул не JSON: " + type);
+    }
+
+    const data = await response.json();
+    if (!Array.isArray(data.alerts)) throw new Error("Неверный формат данных");
+
+    const current = new Set(
+      data.alerts
+        .filter(item => item.alert_type === "air_raid")
+        .map(item => normalizeName(item.location_title))
+    );
+
+    names.forEach(name => {
+      const active = current.has(name);
+      const card = cards.get(name);
+      card.classList.toggle("active", active);
+      card.querySelector("small").textContent = active ? "ВОЗДУШНАЯ ТРЕВОГА" : "Нет тревоги";
+    });
+
+    for (const name of current) {
+      if (!previous.has(name)) {
+        addLog("ТРЕВОГА: " + name);
+        speak("Увага! Повітряна тривога. " + name);
+      }
+    }
+
+    for (const name of previous) {
+      if (!current.has(name)) {
+        addLog("ОТБОЙ: " + name);
+        speak("Відбій повітряної тривоги. " + name);
+      }
+    }
+
+    previous = current;
+    statusBox.textContent = current.size
+      ? "ТРЕВОГА В " + current.size + " РЕГИОНАХ"
+      : "СЕЙЧАС ТРЕВОГ НЕТ";
+    updated.textContent = "Последнее обновление: " + new Date().toLocaleTimeString("ru-RU");
+    connection.textContent = "Подключение работает";
+    connection.style.color = "#20d987";
+
+  } catch (error) {
+    connection.textContent = "Ошибка подключения: " + error.message;
+    connection.style.color = "#ff7777";
+    statusBox.textContent = "НЕТ АКТУАЛЬНЫХ ДАННЫХ";
+  }
+}
+
+document.getElementById("start").addEventListener("click", async () => {
+  if (running) return;
+  running = true;
+  await update();
+  if (!running) return;
+  timer = setInterval(update, 30000);
+  speak("Моніторинг повітряних тривог увімкнено");
+});
+
+document.getElementById("stop").addEventListener("click", () => {
+  running = false;
+  clearInterval(timer);
+  timer = null;
+  speechQueue = [];
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  speaking = false;
+  connection.textContent = "Мониторинг остановлен";
+  connection.style.color = "#ffd166";
+});
+</script>
+</body>
+</html>
