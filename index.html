@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -124,6 +123,7 @@ h2{font-size:17px;margin:0}
 .status-normal #status{color:#56d6a0}
 .status-alert #status{color:#ff6875}
 .status-stopped #status{color:#ffd166}
+.status-error #status{color:#ff7777}
 
 .actions{
  display:grid;
@@ -132,7 +132,7 @@ h2{font-size:17px;margin:0}
 }
 #start{background:linear-gradient(135deg,#1dbd7d,#118657)}
 #stop{background:linear-gradient(135deg,#ed5963,#bd3544)}
-#toggleMenus{background:#34445e;grid-column:1/-1}
+#toggleSettingsPanel{background:#34445e;grid-column:1/-1}
 #testVoice{background:#334b70}
 #notificationButton{background:#34445e}
 #allOn{background:#176d50}
@@ -252,27 +252,7 @@ h2{font-size:17px;margin:0}
 .log-alert{color:#ff7b86}
 .log-clear{color:#6dd8a9}
 
-.section-toggle{
- width:100%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:0;
- background:none;
- color:var(--text);
- text-align:left
-}
-.section-toggle span:last-child{color:var(--muted)}
 .hidden{display:none!important}
-
-select{
- width:100%;
- padding:13px;
- border:1px solid #3a4a65;
- border-radius:10px;
- background:#202d43;
- color:white
-}
 
 footer{
  max-width:1050px;
@@ -353,7 +333,7 @@ footer{
 }
 @media(max-width:360px){
  #settings,#regions,.actions{grid-template-columns:1fr}
- #toggleMenus{grid-column:auto}
+ #toggleSettingsPanel{grid-column:auto}
 }
 </style>
 </head>
@@ -388,7 +368,7 @@ footer{
  <div class="actions">
   <button id="start">▶ ВКЛЮЧИТЬ МОНИТОРИНГ</button>
   <button id="stop">■ ОСТАНОВИТЬ</button>
-  <button id="toggleMenus">Скрыть меню регионов ▲</button>
+  <button id="toggleSettingsPanel">Настройки регионов ▼</button>
  </div>
  <div class="voice-info">
   <span class="voice-light"></span>
@@ -409,7 +389,7 @@ footer{
  <p class="small-note" id="notificationStatus">Разрешение уведомлений не проверено.</p>
 </section>
 
-<div id="settingsPanel">
+<div id="settingsPanel" class="hidden">
  <section class="panel">
   <div class="panel-heading">
    <h2>Настройка регионов</h2>
@@ -490,10 +470,10 @@ footer{
 <script>
 "use strict";
 
-/* Адрес Cloudflare Worker */
 const WORKER_URL="https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
+const STORAGE_LANG_KEY="alertVoiceLanguage";
+const STORAGE_REGIONS_KEY="alertEnabledRegions";
 
-/* Регионы */
 const names=[
 "Вінницька область","Волинська область","Дніпропетровська область",
 "Житомирська область","Закарпатська область","Запорізька область",
@@ -540,21 +520,52 @@ const languageNames={
 const $=id=>document.getElementById(id);
 const logBox=$("log");
 
+function loadEnabledRegions(){
+ const map=new Map(names.map(name=>[name,true]));
+ try{
+  const raw=localStorage.getItem(STORAGE_REGIONS_KEY);
+  if(!raw)return map;
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed)){
+   const allowed=new Set(parsed);
+   names.forEach(name=>map.set(name,allowed.has(name)));
+  }
+ }catch(e){}
+ return map;
+}
+
+function saveEnabledRegions(){
+ try{
+  const list=names.filter(name=>enabled.get(name));
+  localStorage.setItem(STORAGE_REGIONS_KEY,JSON.stringify(list));
+ }catch(e){}
+}
+
+function pluralAlerts(n){
+ const mod10=n%10;
+ const mod100=n%100;
+ if(mod10===1&&mod100!==11)return n+" тревога";
+ if(mod10>=2&&mod10<=4&&(mod100<12||mod100>14))return n+" тревоги";
+ return n+" тревог";
+}
+
 let voiceLanguage="uk-UA";
 try{
- const saved=localStorage.getItem("alertVoiceLanguage");
+ const saved=localStorage.getItem(STORAGE_LANG_KEY);
  if(languageNames[saved])voiceLanguage=saved;
 }catch(e){}
 
-const enabled=new Map(names.map(name=>[name,true]));
+const enabled=loadEnabledRegions();
 const cards=new Map();
 
 let previousAll=new Set();
 let latestActive=new Set();
 let timer=null;
+let fetchTimeout=null;
 let running=false;
 let initialSnapshotLoaded=false;
 let updateInProgress=false;
+let lastErrorMessage="";
 let speechQueue=[];
 let speaking=false;
 let speechSession=0;
@@ -565,13 +576,11 @@ let lastSuccessfulUpdate=null;
 const voiceDrawer=$("voiceDrawer");
 const drawerOverlay=$("drawerOverlay");
 
-/* Отображение статуса подключения */
 function setConnection(message,color="#ffd166"){
  $("connectionText").textContent=message;
  $("connection").style.color=color;
 }
 
-/* Языковое меню */
 function openVoiceMenu(){
  voiceDrawer.classList.add("open");
  drawerOverlay.classList.add("visible");
@@ -596,7 +605,7 @@ document.querySelectorAll(".language-option").forEach(button=>{
  button.onclick=()=>{
   voiceLanguage=button.dataset.lang;
   try{
-   localStorage.setItem("alertVoiceLanguage",voiceLanguage);
+   localStorage.setItem(STORAGE_LANG_KEY,voiceLanguage);
   }catch(e){}
   clearSpeechQueue();
   updateLanguageButtons();
@@ -605,7 +614,6 @@ document.querySelectorAll(".language-option").forEach(button=>{
 });
 updateLanguageButtons();
 
-/* Голосовые сообщения */
 function clearSpeechQueue(){
  speechQueue=[];
  speechSession++;
@@ -732,7 +740,6 @@ function testVoice(){
 }
 $("testVoice").onclick=testVoice;
 
-/* Журнал событий */
 function addLog(message,type="normal"){
  const empty=logBox.querySelector(".log-empty");
  if(empty)empty.remove();
@@ -762,7 +769,6 @@ $("clearLog").onclick=()=>{
  logBox.innerHTML='<div class="log-empty">Журнал пуст.</div>';
 };
 
-/* Браузерные уведомления */
 function updateNotificationStatus(){
  if(!("Notification" in window)){
   $("notificationStatus").textContent="Браузер не поддерживает уведомления.";
@@ -806,7 +812,6 @@ function notify(title,message){
 $("notificationButton").onclick=requestNotifications;
 updateNotificationStatus();
 
-/* Переключатели регионов */
 function renderRegion(name){
  const card=cards.get(name);
  const button=[...$("settings").children].find(
@@ -834,7 +839,7 @@ function renderCurrentAlerts(){
  container.innerHTML="";
 
  const active=names.filter(name=>enabled.get(name)&&latestActive.has(name));
- $("activeCount").textContent=active.length+" тревог";
+ $("activeCount").textContent=pluralAlerts(active.length);
 
  if(!active.length){
   const empty=document.createElement("div");
@@ -859,12 +864,16 @@ function renderAllRegions(){
  const count=names.filter(name=>enabled.get(name)&&latestActive.has(name)).length;
  const statusPanel=$("statusPanel");
 
- statusPanel.classList.remove("status-normal","status-alert","status-stopped");
+ statusPanel.classList.remove("status-normal","status-alert","status-stopped","status-error");
 
  if(!running){
   statusPanel.classList.add("status-stopped");
   $("statusIcon").textContent="Ⅱ";
   $("status").textContent="МОНИТОРИНГ ОСТАНОВЛЕН";
+ }else if(lastErrorMessage){
+  statusPanel.classList.add("status-error");
+  $("statusIcon").textContent="!";
+  $("status").textContent="НЕ УДАЛОСЬ ПОЛУЧИТЬ ДАННЫЕ";
  }else if(!initialSnapshotLoaded){
   statusPanel.classList.add("status-stopped");
   $("statusIcon").textContent="◉";
@@ -872,7 +881,7 @@ function renderAllRegions(){
  }else if(count){
   statusPanel.classList.add("status-alert");
   $("statusIcon").textContent="⚠";
-  $("status").textContent="ТРЕВОГА В "+count+" ВЫБРАННЫХ РЕГИОНАХ";
+  $("status").textContent="ТРЕВОГА В "+pluralAlerts(count);
  }else{
   statusPanel.classList.add("status-normal");
   $("statusIcon").textContent="✓";
@@ -880,25 +889,26 @@ function renderAllRegions(){
  }
 }
 
-/* Создание карточек и кнопок */
 names.forEach(name=>{
+ const on=enabled.get(name);
  const button=document.createElement("button");
  button.type="button";
- button.className="region-toggle enabled";
+ button.className="region-toggle"+(on?" enabled":"");
  button.dataset.region=name;
- button.setAttribute("aria-pressed","true");
+ button.setAttribute("aria-pressed",String(on));
 
  const label=document.createElement("span");
  label.textContent=name;
 
  const state=document.createElement("span");
  state.className="state";
- state.textContent="ВКЛ";
+ state.textContent=on?"ВКЛ":"ВЫКЛ";
 
  button.append(label,state);
 
  button.onclick=()=>{
   enabled.set(name,!enabled.get(name));
+  saveEnabledRegions();
   renderAllRegions();
  };
 
@@ -920,29 +930,32 @@ names.forEach(name=>{
 
 $("allOn").onclick=()=>{
  names.forEach(name=>enabled.set(name,true));
+ saveEnabledRegions();
  renderAllRegions();
 };
 
 $("allOff").onclick=()=>{
  names.forEach(name=>enabled.set(name,false));
+ saveEnabledRegions();
  renderAllRegions();
 };
 
-/* Скрытие меню регионов */
-let menusHidden=false;
+/* Сворачивание настроек регионов (при запуске закрыты) */
+let settingsOpen=false;
 
-$("toggleMenus").onclick=()=>{
- menusHidden=!menusHidden;
+function syncSettingsPanel(){
+ $("settingsPanel").classList.toggle("hidden",!settingsOpen);
+ $("toggleSettingsPanel").textContent=settingsOpen
+  ?"Скрыть настройки регионов ▲"
+  :"Настройки регионов ▼";
+}
 
- $("settingsPanel").classList.toggle("hidden",menusHidden);
- $("regionOverview").classList.toggle("hidden",menusHidden);
-
- $("toggleMenus").textContent=menusHidden
-  ?"Показать меню регионов ▼"
-  :"Скрыть меню регионов ▲";
+$("toggleSettingsPanel").onclick=()=>{
+ settingsOpen=!settingsOpen;
+ syncSettingsPanel();
 };
+syncSettingsPanel();
 
-/* Получение данных с Worker */
 async function update(){
  if(!running||updateInProgress)return;
 
@@ -950,7 +963,8 @@ async function update(){
  const thisRequest=++requestNumber;
  requestController=new AbortController();
 
- const timeout=setTimeout(()=>{
+ if(fetchTimeout)clearTimeout(fetchTimeout);
+ fetchTimeout=setTimeout(()=>{
   if(requestController)requestController.abort();
  },15000);
 
@@ -982,8 +996,6 @@ async function update(){
    throw new Error("Неверный формат данных");
   }
 
-  // Получаем все активные тревоги в 23 поддерживаемых регионах.
-  // Настройки пользователя здесь не применяются.
   const current=new Set(
    data.alerts
     .filter(item=>item&&item.alert_type==="air_raid")
@@ -992,13 +1004,12 @@ async function update(){
   );
 
   latestActive=current;
+  lastErrorMessage="";
 
   if(!initialSnapshotLoaded){
-   // Первый снимок показываем без голосовых сообщений.
    previousAll=new Set(current);
    initialSnapshotLoaded=true;
   }else{
-   // Новые тревоги.
    for(const name of current){
     if(!previousAll.has(name)&&enabled.get(name)===true){
      const message=makeSpeechMessage("alert",name);
@@ -1008,7 +1019,6 @@ async function update(){
     }
    }
 
-   // Отбои.
    for(const name of previousAll){
     if(!current.has(name)&&enabled.get(name)===true){
      const message=makeSpeechMessage("clear",name);
@@ -1018,7 +1028,6 @@ async function update(){
     }
    }
 
-   // Храним все регионы, а не только выбранные.
    previousAll=new Set(current);
   }
 
@@ -1038,11 +1047,15 @@ async function update(){
     ?"Превышено время ожидания ответа"
     :error.message||"Неизвестная ошибка";
 
+   lastErrorMessage=message;
    setConnection("Ошибка: "+message,"#ff7777");
-   $("status").textContent="НЕ УДАЛОСЬ ПОЛУЧИТЬ ДАННЫЕ";
+   renderAllRegions();
   }
  }finally{
-  clearTimeout(timeout);
+  if(fetchTimeout){
+   clearTimeout(fetchTimeout);
+   fetchTimeout=null;
+  }
 
   if(thisRequest===requestNumber){
    updateInProgress=false;
@@ -1051,12 +1064,12 @@ async function update(){
  }
 }
 
-/* Запуск мониторинга */
 $("start").onclick=()=>{
  if(running)return;
 
  running=true;
  initialSnapshotLoaded=false;
+ lastErrorMessage="";
  previousAll=new Set();
 
  setConnection("Подключение...","#ffd166");
@@ -1066,18 +1079,13 @@ $("start").onclick=()=>{
  speak(message);
 
  renderAllRegions();
-
- // Запрос разрешения не блокирует загрузку данных.
  requestNotifications();
-
- // Запрос данных запускается сразу.
  update();
 
  if(timer)clearInterval(timer);
  timer=setInterval(update,30000);
 };
 
-/* Остановка мониторинга */
 $("stop").onclick=()=>{
  if(!running)return;
 
@@ -1088,15 +1096,16 @@ $("stop").onclick=()=>{
   clearInterval(timer);
   timer=null;
  }
-
+ if(fetchTimeout){
+  clearTimeout(fetchTimeout);
+  fetchTimeout=null;
+ }
  if(requestController){
   requestController.abort();
   requestController=null;
  }
 
  updateInProgress=false;
-
- // Убираем старые сообщения из очереди.
  clearSpeechQueue();
 
  const message=makeMonitoringMessage("stop");
@@ -1108,7 +1117,6 @@ $("stop").onclick=()=>{
  renderAllRegions();
 };
 
-/* Начальное состояние */
 renderAllRegions();
 </script>
 
