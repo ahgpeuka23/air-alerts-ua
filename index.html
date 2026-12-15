@@ -3,790 +3,731 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Повітряна тривога України</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Повітряні тривоги України</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px;background:#17243a}
-h1{font-size:clamp(20px,4vw,28px);margin:0 0 8px}
-#connection{font-size:14px;color:#ffd166}
-main{max-width:1100px;margin:auto;padding:16px}
-.panel{background:#1c2b42;border-radius:12px;padding:15px;margin-bottom:15px}
-#status{text-align:center;font-size:21px;font-weight:bold}
-#updated{text-align:center;color:#c2ccda;font-size:13px;margin-top:7px}
-.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
-button:focus-visible{outline:3px solid white;outline-offset:2px}
-#start{background:#20a66a;color:white}
-#stop{background:#c74646;color:white}
-#allOn{background:#2869a8;color:white}
-#allOff{background:#526174;color:white}
-#toggleMenus{background:#7655a5;color:white}
-h2{font-size:19px;margin:22px 0 10px}
-.hint{font-size:13px;color:#c2ccda;line-height:1.45}
-#settings,#regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
-.region-toggle{background:#485365;color:white;text-align:left;display:flex;justify-content:space-between;gap:8px}
-.region-toggle.enabled{background:#176c50}
-.state{font-size:11px}
-.region{padding:14px 8px;border-radius:10px;text-align:center;background:#26364c;font-size:14px}
-.region.active{background:#a52e37}
-.region.muted{opacity:.48}
-.region small{display:block;margin-top:7px}
-#log{min-height:65px;max-height:300px;overflow:auto}
-.log-entry{padding:8px 0;border-bottom:1px solid #35445a;font-size:14px}
-footer{text-align:center;color:#aab5c5;font-size:12px;padding:20px}
-.hidden{display:none!important}
+* {
+  box-sizing: border-box;
+}
 
-#voiceMenuButton{
- position:fixed;right:0;top:42%;z-index:1001;
- background:#2869a8;color:white;
- border-radius:10px 0 0 10px;
- padding:15px 12px;
- writing-mode:vertical-rl;
- box-shadow:0 2px 12px #0008
+body {
+  margin: 0;
+  padding: 15px;
+  background: #101820;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
 }
-#voiceDrawer{
- position:fixed;right:0;top:0;bottom:0;
- width:min(290px,85vw);
- background:#17243a;
- z-index:1002;
- padding:22px;
- box-shadow:-5px 0 20px #0008;
- transform:translateX(110%);
- transition:transform .25s ease;
- overflow-y:auto
-}
-#voiceDrawer.open{transform:translateX(0)}
-#voiceDrawer h2{margin:35px 0 12px}
-#closeVoiceMenu{
- position:absolute;right:15px;top:15px;
- background:#526174;color:white;font-size:18px
-}
-.language-option{
- display:block;width:100%;margin:10px 0;
- background:#35465e;color:white;text-align:left;
- padding:15px;border:2px solid transparent
-}
-.language-option.selected{
- background:#176c50;border-color:#55d6a0
-}
-#currentLanguage{color:#c2ccda;font-size:13px;margin-top:15px}
-#drawerOverlay{
- position:fixed;inset:0;background:#0008;
- z-index:1000;display:none
-}
-#drawerOverlay.visible{display:block}
 
-@media(max-width:600px){
- main{padding:10px}
- .panel{padding:12px}
- #voiceMenuButton{top:38%;font-size:12px}
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aab6c4;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.panel {
+  background: #1b2835;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: #16a34a;
+  color: white;
+  width: 100%;
+}
+
+.stop {
+  background: #dc2626;
+  color: white;
+  width: 100%;
+}
+
+.secondary {
+  background: #334155;
+  color: white;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.status {
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: #334155;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.status.active {
+  background: #166534;
+}
+
+.status.inactive {
+  background: #7f1d1d;
+}
+
+.section-title {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+
+.region {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #263747;
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.region input {
+  width: 17px;
+  height: 17px;
+  accent-color: #22c55e;
+}
+
+.alert-item {
+  padding: 12px;
+  border-radius: 8px;
+  background: #7f1d1d;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.no-alerts {
+  text-align: center;
+  color: #aab6c4;
+  padding: 15px;
+}
+
+.log-item {
+  padding: 10px;
+  border-bottom: 1px solid #334155;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.log-time {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 7px;
+  background: #263747;
+  color: white;
+  border: 1px solid #475569;
+  font-size: 15px;
+}
+
+.small {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.menu-button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 450px) {
+  body {
+    padding: 10px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<header>
-<h1 id="pageTitle">ПОВІТРЯНА ТРИВОГА УКРАЇНИ</h1>
-<div id="connection">Очікування підключення</div>
-</header>
-
-<main>
-
-<section class="panel">
-<div id="status">ДАНІ ЩЕ НЕ ОТРИМАНІ</div>
-<div id="updated">Останнє оновлення: —</div>
-</section>
-
-<div class="controls">
-<button id="start">УВІМКНУТИ МОНІТОРИНГ</button>
-<button id="stop">ЗУПИНИТИ</button>
-<button id="toggleMenus" aria-expanded="false">
-Показати меню міст і областей
-</button>
+<h1 id="title">Повітряні тривоги України</h1>
+<div class="subtitle" id="subtitle">
+Моніторинг повітряних тривог у вибраних областях
 </div>
 
-<div id="settingsPanel" class="hidden">
-<section class="panel">
-<h2 id="settingsTitle">Налаштування регіонів</h2>
-<p class="hint" id="settingsHint">
-Натискай на назву регіону, щоб увімкнути або вимкнути його відстеження.
-Вимкнений регіон не буде відображатися як активний, потрапляти до журналу або озвучуватися.
-Налаштування діє лише на цьому пристрої та в цьому браузері.
-Воно не вимикає офіційні сигнали повітряної тривоги.
-</p>
-<div class="controls">
-<button id="allOn">Увімкнути всі</button>
-<button id="allOff">Вимкнути всі</button>
-</div>
-<div id="settings"></div>
-</section>
+<div class="panel">
+  <h3 class="section-title" id="languageTitle">Мова інтерфейсу та голосу</h3>
+
+  <select id="language">
+    <option value="uk">Українська</option>
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+  </select>
 </div>
 
-<div id="regionOverview" class="hidden">
-<h2 id="overviewTitle">Поточна ситуація</h2>
-<div id="regions"></div>
+<div class="panel">
+  <button class="start" id="startButton">Увімкнути моніторинг</button>
+  <div style="height:9px"></div>
+  <button class="stop" id="stopButton">Зупинити моніторинг</button>
+
+  <div id="status" class="status inactive">Моніторинг зупинено</div>
+  <p class="small" id="lastUpdate">Останнє оновлення: —</p>
 </div>
 
-<h2 id="logTitle">Журнал подій</h2>
-<section class="panel" id="log">Подій поки немає.</section>
+<div class="panel">
+  <button class="secondary menu-button" id="menuButton">
+    Показати області та налаштування
+  </button>
 
-</main>
+  <div id="regionMenu" class="hidden">
+    <h3 class="section-title" id="regionsTitle">Вибір областей</h3>
 
-<footer id="footerText">
-Допоміжний сервіс. Не замінює офіційні оповіщення та вказівки місцевої влади.
-</footer>
+    <div class="controls">
+      <button class="secondary" id="allOn">Увімкнути всі</button>
+      <button class="secondary" id="allOff">Вимкнути всі</button>
+    </div>
 
-<button id="voiceMenuButton">МОВА</button>
-<div id="drawerOverlay"></div>
+    <div style="height:13px"></div>
+    <div id="regions" class="region-grid"></div>
+  </div>
+</div>
 
-<aside id="voiceDrawer">
-<button id="closeVoiceMenu">✕</button>
-<h2 id="languageTitle">Мова голосових сповіщень</h2>
-<p class="hint" id="languageHint">Обери мову інтерфейсу та голосових повідомлень.</p>
+<div class="panel">
+  <h3 class="section-title" id="currentTitle">Поточні тривоги</h3>
+  <div id="currentAlerts">
+    <div class="no-alerts">Немає активних тривог</div>
+  </div>
+</div>
 
-<button class="language-option" data-lang="uk-UA">🇺🇦 Українська</button>
-<button class="language-option" data-lang="ru-RU">Русский</button>
-<button class="language-option" data-lang="en-US">🇬🇧 English</button>
+<div class="panel">
+  <h3 class="section-title" id="journalTitle">Журнал подій</h3>
+  <button class="secondary" id="clearLog">Очистити журнал</button>
+  <div style="height:10px"></div>
+  <div id="journal">
+    <div class="no-alerts">Журнал порожній</div>
+  </div>
+</div>
 
-<div id="currentLanguage">Обрано: Українська</div>
-</aside>
+<div class="panel">
+  <h3 class="section-title" id="backgroundTitle">Робота у фоні</h3>
+  <p class="small" id="backgroundText">
+    Якщо згорнути сторінку, Android або браузер можуть обмежити її роботу.
+    Для надійного фонового отримання сповіщень потрібна окрема Push-система.
+  </p>
+</div>
+
+</div>
 
 <script>
-const WORKER_URL="https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
+const WORKER_URL =
+  "https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 
-const names=[
-"Вінницька область",
-"Волинська область",
-"Дніпропетровська область",
-"Житомирська область",
-"Закарпатська область",
-"Запорізька область",
-"Івано-Франківська область",
-"Київська область",
-"Кіровоградська область",
-"Львівська область",
-"Миколаївська область",
-"Одеська область",
-"Полтавська область",
-"Рівненська область",
-"Сумська область",
-"Тернопільська область",
-"Харківська область",
-"Херсонська область",
-"Хмельницька область",
-"Черкаська область",
-"Чернівецька область",
-"Чернігівська область",
-"м. Київ"
+const REGIONS = [
+  "Вінницька область",
+  "Волинська область",
+  "Дніпропетровська область",
+  "Житомирська область",
+  "Закарпатська область",
+  "Запорізька область",
+  "Івано-Франківська область",
+  "Київська область",
+  "Кіровоградська область",
+  "Львівська область",
+  "Миколаївська область",
+  "Одеська область",
+  "Полтавська область",
+  "Рівненська область",
+  "Сумська область",
+  "Тернопільська область",
+  "Харківська область",
+  "Херсонська область",
+  "Хмельницька область",
+  "Черкаська область",
+  "Чернівецька область",
+  "Чернігівська область",
+  "м. Київ"
 ];
 
-const regionNames={
-"Вінницька область":{uk:"Вінницька область",ru:"Винницкая область",en:"Vinnytsia region"},
-"Волинська область":{uk:"Волинська область",ru:"Волынская область",en:"Volyn region"},
-"Дніпропетровська область":{uk:"Дніпропетровська область",ru:"Днепропетровская область",en:"Dnipropetrovsk region"},
-"Житомирська область":{uk:"Житомирська область",ru:"Житомирская область",en:"Zhytomyr region"},
-"Закарпатська область":{uk:"Закарпатська область",ru:"Закарпатская область",en:"Zakarpattia region"},
-"Запорізька область":{uk:"Запорізька область",ru:"Запорожская область",en:"Zaporizhzhia region"},
-"Івано-Франківська область":{uk:"Івано-Франківська область",ru:"Ивано-Франковская область",en:"Ivano-Frankivsk region"},
-"Київська область":{uk:"Київська область",ru:"Киевская область",en:"Kyiv region"},
-"Кіровоградська область":{uk:"Кіровоградська область",ru:"Кировоградская область",en:"Kirovohrad region"},
-"Львівська область":{uk:"Львівська область",ru:"Львовская область",en:"Lviv region"},
-"Миколаївська область":{uk:"Миколаївська область",ru:"Николаевская область",en:"Mykolaiv region"},
-"Одеська область":{uk:"Одеська область",ru:"Одесская область",en:"Odesa region"},
-"Полтавська область":{uk:"Полтавська область",ru:"Полтавская область",en:"Poltava region"},
-"Рівненська область":{uk:"Рівненська область",ru:"Ровненская область",en:"Rivne region"},
-"Сумська область":{uk:"Сумська область",ru:"Сумская область",en:"Sumy region"},
-"Тернопільська область":{uk:"Тернопільська область",ru:"Тернопольская область",en:"Ternopil region"},
-"Харківська область":{uk:"Харківська область",ru:"Харьковская область",en:"Kharkiv region"},
-"Херсонська область":{uk:"Херсонська область",ru:"Херсонская область",en:"Kherson region"},
-"Хмельницька область":{uk:"Хмельницька область",ru:"Хмельницкая область",en:"Khmelnytskyi region"},
-"Черкаська область":{uk:"Черкаська область",ru:"Черкасская область",en:"Cherkasy region"},
-"Чернівецька область":{uk:"Чернівецька область",ru:"Черновицкая область",en:"Chernivtsi region"},
-"Чернігівська область":{uk:"Чернігівська область",ru:"Черниговская область",en:"Chernihiv region"},
-"м. Київ":{uk:"м. Київ",ru:"г. Киев",en:"Kyiv"}
-};
+const TRANSLATIONS = {
+  uk: {
+    title: "Повітряні тривоги України",
+    subtitle: "Моніторинг повітряних тривог у вибраних областях",
+    languageTitle: "Мова інтерфейсу та голосу",
+    start: "Увімкнути моніторинг",
+    stop: "Зупинити моніторинг",
+    running: "Моніторинг працює",
+    stopped: "Моніторинг зупинено",
+    regionsTitle: "Вибір областей",
+    menuShow: "Показати області та налаштування",
+    menuHide: "Сховати області та налаштування",
+    allOn: "Увімкнути всі",
+    allOff: "Вимкнути всі",
+    currentTitle: "Поточні тривоги",
+    journalTitle: "Журнал подій",
+    clearLog: "Очистити журнал",
+    empty: "Немає активних тривог",
+    emptyLog: "Журнал порожній",
+    alarm: "Повітряна тривога",
+    end: "Відбій повітряної тривоги",
+    lastUpdate: "Останнє оновлення",
+    backgroundTitle: "Робота у фоні",
+    backgroundText: "Якщо згорнути сторінку, Android або браузер можуть обмежити її роботу. Для надійного фонового отримання сповіщень потрібна окрема Push-система.",
+    error: "Помилка отримання даних",
+    permission: "Дозволити сповіщення браузера?",
+    menu: "Області та налаштування",
+    noRegions: "Немає вибраних областей"
+  },
 
-const translations={
-"uk-UA":{
- pageTitle:"ПОВІТРЯНА ТРИВОГА УКРАЇНИ",
- waiting:"Очікування підключення",
- noData:"ДАНІ ЩЕ НЕ ОТРИМАНІ",
- updated:"Останнє оновлення: ",
- start:"УВІМКНУТИ МОНІТОРИНГ",
- stop:"ЗУПИНИТИ",
- showMenus:"Показати меню міст і областей",
- hideMenus:"Приховати меню міст і областей",
- settingsTitle:"Налаштування регіонів",
- settingsHint:"Натискай на назву регіону, щоб увімкнути або вимкнути його відстеження. Вимкнений регіон не буде відображатися як активний, потрапляти до журналу або озвучуватися. Налаштування діє лише на цьому пристрої та в цьому браузері. Воно не вимикає офіційні сигнали повітряної тривоги.",
- allOn:"Увімкнути всі",
- allOff:"Вимкнути всі",
- overviewTitle:"Поточна ситуація",
- logTitle:"Журнал подій",
- noEvents:"Подій поки немає.",
- footer:"Допоміжний сервіс. Не замінює офіційні оповіщення та вказівки місцевої влади.",
- languageButton:"МОВА",
- languageTitle:"Мова голосових сповіщень",
- languageHint:"Обери мову інтерфейсу та голосових повідомлень.",
- selected:"Обрано: ",
- on:"УВІМК",
- off:"ВИМК",
- disabled:"Відстеження вимкнено",
- noAlert:"Немає тривоги",
- activeAlert:"ПОВІТРЯНА ТРИВОГА",
- connected:"Підключення працює",
- stopped:"Моніторинг зупинено",
- error:"Помилка підключення: ",
- noCurrent:"У ВИБРАНИХ РЕГІОНАХ НЕМАЄ ТРИВОГ",
- activeCount:"ТРИВОГА В ",
- activeSuffix:" ВИБРАНИХ РЕГІОНАХ",
- allDisabled:"Усі регіони вимкнені",
- alertLog:"ПОВІТРЯНА ТРИВОГА: ",
- clearLog:"ВІДБІЙ: ",
- monitoringOn:"Моніторинг повітряних тривог увімкнено",
- voiceAlert:"Увага! Повітряна тривога. ",
- voiceClear:"Відбій повітряної тривоги. ",
- serverError:"Сервер повернув не JSON",
- formatError:"Неправильний формат даних",
- startError:"Не вдалося запустити моніторинг"
-},
-"ru-RU":{
- pageTitle:"ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ",
- waiting:"Ожидание подключения",
- noData:"ДАННЫЕ ЕЩЁ НЕ ПОЛУЧЕНЫ",
- updated:"Последнее обновление: ",
- start:"ВКЛЮЧИТЬ МОНИТОРИНГ",
- stop:"ОСТАНОВИТЬ",
- showMenus:"Показать меню городов и областей",
- hideMenus:"Скрыть меню городов и областей",
- settingsTitle:"Настройка регионов",
- settingsHint:"Нажимай на название региона, чтобы включать или отключать его отслеживание. Выключенный регион не будет отображаться как активный, попадать в журнал или озвучиваться. Настройка действует только на этом устройстве и в этом браузере. Она не отключает официальные сигналы воздушной тревоги.",
- allOn:"Включить все",
- allOff:"Отключить все",
- overviewTitle:"Текущая обстановка",
- logTitle:"Журнал событий",
- noEvents:"Событий пока нет.",
- footer:"Вспомогательный сервис. Не заменяет официальные оповещения и указания местных властей.",
- languageButton:"ЯЗЫК",
- languageTitle:"Язык голосовых оповещений",
- languageHint:"Выбери язык интерфейса и голосовых сообщений.",
- selected:"Выбран: ",
- on:"ВКЛ",
- off:"ВЫКЛ",
- disabled:"Отслеживание выключено",
- noAlert:"Нет тревоги",
- activeAlert:"ВОЗДУШНАЯ ТРЕВОГА",
- connected:"Подключение работает",
- stopped:"Мониторинг остановлен",
- error:"Ошибка подключения: ",
- noCurrent:"В ВЫБРАННЫХ РЕГИОНАХ НЕТ ТРЕВОГ",
- activeCount:"ТРЕВОГА В ",
- activeSuffix:" ВЫБРАННЫХ РЕГИОНАХ",
- allDisabled:"Все регионы отключены",
- alertLog:"ВОЗДУШНАЯ ТРЕВОГА: ",
- clearLog:"ОТБОЙ: ",
- monitoringOn:"Мониторинг воздушных тревог включён",
- voiceAlert:"Внимание! Воздушная тревога. ",
- voiceClear:"Отбой воздушной тревоги. ",
- serverError:"Сервер вернул не JSON",
- formatError:"Неверный формат данных",
- startError:"Не удалось запустить мониторинг"
-},
-"en-US":{
- pageTitle:"UKRAINE AIR RAID ALERT",
- waiting:"Waiting for connection",
- noData:"DATA NOT RECEIVED YET",
- updated:"Last update: ",
- start:"START MONITORING",
- stop:"STOP",
- showMenus:"Show regions and cities",
- hideMenus:"Hide regions and cities",
- settingsTitle:"Region settings",
- settingsHint:"Select a region to enable or disable its monitoring. Disabled regions will not appear as active, be added to the event log, or be announced. This setting applies only to this device and browser. It does not disable official air raid alerts.",
- allOn:"Enable all",
- allOff:"Disable all",
- overviewTitle:"Current situation",
- logTitle:"Event log",
- noEvents:"No events yet.",
- footer:"Auxiliary service. Does not replace official alerts or instructions from local authorities.",
- languageButton:"LANGUAGE",
- languageTitle:"Voice notification language",
- languageHint:"Choose the language for the interface and voice notifications.",
- selected:"Selected: ",
- on:"ON",
- off:"OFF",
- disabled:"Monitoring disabled",
- noAlert:"No alert",
- activeAlert:"AIR RAID ALERT",
- connected:"Connection working",
- stopped:"Monitoring stopped",
- error:"Connection error: ",
- noCurrent:"NO ALERTS IN SELECTED REGIONS",
- activeCount:"ALERT IN ",
- activeSuffix:" SELECTED REGIONS",
- allDisabled:"All regions disabled",
- alertLog:"AIR RAID ALERT: ",
- clearLog:"ALL CLEAR: ",
- monitoringOn:"Air raid monitoring enabled",
- voiceAlert:"Warning! Air raid alert. ",
- voiceClear:"Air raid alert is over. ",
- serverError:"Server did not return JSON",
- formatError:"Invalid data format",
- startError:"Unable to start monitoring"
-}
-};
+  ru: {
+    title: "Воздушные тревоги Украины",
+    subtitle: "Мониторинг воздушных тревог в выбранных областях",
+    languageTitle: "Язык интерфейса и голоса",
+    start: "Включить мониторинг",
+    stop: "Остановить мониторинг",
+    running: "Мониторинг работает",
+    stopped: "Мониторинг остановлен",
+    regionsTitle: "Выбор областей",
+    menuShow: "Показать области и настройки",
+    menuHide: "Скрыть области и настройки",
+    allOn: "Включить все",
+    allOff: "Отключить все",
+    currentTitle: "Текущие тревоги",
+    journalTitle: "Журнал событий",
+    clearLog: "Очистить журнал",
+    empty: "Нет активных тревог",
+    emptyLog: "Журнал пуст",
+    alarm: "Воздушная тревога",
+    end: "Отбой воздушной тревоги",
+    lastUpdate: "Последнее обновление",
+    backgroundTitle: "Работа в фоне",
+    backgroundText: "При сворачивании страницы Android или браузер могут ограничить её работу. Для надёжных фоновых уведомлений нужна отдельная Push-система.",
+    error: "Ошибка получения данных",
+    permission: "Разрешить уведомления браузера?",
+    menu: "Области и настройки",
+    noRegions: "Нет выбранных областей"
+  },
 
-const languageNames={
-"uk-UA":"Українська",
-"ru-RU":"Русский",
-"en-US":"English"
-};
-
-// Українська мова використовується, якщо користувач ще не обирав мову.
-let voiceLanguage="uk-UA";
-try{
- const saved=localStorage.getItem("alertVoiceLanguage");
- if(languageNames[saved])voiceLanguage=saved;
-}catch(e){}
-
-const enabled=new Map(names.map(n=>[n,true]));
-const cards=new Map();
-const toggleButtons=new Map();
-
-const settings=document.getElementById("settings");
-const regions=document.getElementById("regions");
-const logBox=document.getElementById("log");
-const statusBox=document.getElementById("status");
-const connection=document.getElementById("connection");
-const updated=document.getElementById("updated");
-
-let previous=new Set();
-let timer=null;
-let running=false;
-let speechQueue=[];
-let speaking=false;
-let eventHistory=[];
-
-function tr(key){
- return translations[voiceLanguage][key]||key;
-}
-
-function getRegionName(name){
- const item=regionNames[name];
- if(!item)return name;
- const code=voiceLanguage==="uk-UA"?"uk":
-  voiceLanguage==="ru-RU"?"ru":"en";
- return item[code]||name;
-}
-
-/* Переклад усього інтерфейсу */
-function applyLanguage(){
- const t=translations[voiceLanguage];
-
- document.documentElement.lang=voiceLanguage==="uk-UA"?"uk":
-  voiceLanguage==="ru-RU"?"ru":"en";
-
- document.getElementById("pageTitle").textContent=t.pageTitle;
- document.getElementById("settingsTitle").textContent=t.settingsTitle;
- document.getElementById("settingsHint").textContent=t.settingsHint;
- document.getElementById("overviewTitle").textContent=t.overviewTitle;
- document.getElementById("logTitle").textContent=t.logTitle;
- document.getElementById("footerText").textContent=t.footer;
- document.getElementById("languageTitle").textContent=t.languageTitle;
- document.getElementById("languageHint").textContent=t.languageHint;
- document.getElementById("voiceMenuButton").textContent=t.languageButton;
- document.getElementById("start").textContent=t.start;
- document.getElementById("stop").textContent=t.stop;
- document.getElementById("allOn").textContent=t.allOn;
- document.getElementById("allOff").textContent=t.allOff;
-
- document.getElementById("currentLanguage").textContent=
-  t.selected+languageNames[voiceLanguage];
-
- document.getElementById("toggleMenus").textContent=
-  menusHidden?t.showMenus:t.hideMenus;
-
- document.querySelectorAll(".language-option").forEach(button=>{
-  button.classList.toggle("selected",button.dataset.lang===voiceLanguage);
- });
-
- names.forEach(name=>{
-  const b=toggleButtons.get(name);
-  if(b){
-   b.querySelector(".region-name").textContent=getRegionName(name);
-   b.querySelector(".state").textContent=
-    enabled.get(name)?t.on:t.off;
+  en: {
+    title: "Ukraine Air Alerts",
+    subtitle: "Air raid monitoring in selected regions",
+    languageTitle: "Interface and voice language",
+    start: "Start monitoring",
+    stop: "Stop monitoring",
+    running: "Monitoring is running",
+    stopped: "Monitoring stopped",
+    regionsTitle: "Select regions",
+    menuShow: "Show regions and settings",
+    menuHide: "Hide regions and settings",
+    allOn: "Enable all",
+    allOff: "Disable all",
+    currentTitle: "Current alerts",
+    journalTitle: "Event log",
+    clearLog: "Clear log",
+    empty: "No active alerts",
+    emptyLog: "The log is empty",
+    alarm: "Air raid alert",
+    end: "Air raid alert ended",
+    lastUpdate: "Last update",
+    backgroundTitle: "Background operation",
+    backgroundText: "When the page is minimized, Android or the browser may restrict its operation. Reliable background notifications require a separate Push system.",
+    error: "Error retrieving data",
+    permission: "Allow browser notifications?",
+    menu: "Regions and settings",
+    noRegions: "No regions selected"
   }
-
-  const c=cards.get(name);
-  if(c){
-   c.querySelector("strong").textContent=getRegionName(name);
-   const small=c.querySelector("small");
-   small.textContent=!enabled.get(name)?t.disabled:
-    previous.has(name)?t.activeAlert:t.noAlert;
-  }
- });
-
- renderLog();
-
- if(!running && connection.dataset.state!=="error"){
-  connection.textContent=t.waiting;
- }
-
- if(connection.dataset.state==="stopped"){
-  connection.textContent=t.stopped;
- }
-
- if(statusBox.dataset.state==="nodata"){
-  statusBox.textContent=t.noData;
- }
-
- if(statusBox.dataset.state==="allDisabled"){
-  statusBox.textContent=t.allDisabled;
- }
-
- if(statusBox.dataset.state==="normal"){
-  renderStatus(previous);
- }
-}
-
-/* Бокове меню */
-const voiceDrawer=document.getElementById("voiceDrawer");
-const drawerOverlay=document.getElementById("drawerOverlay");
-
-function openVoiceMenu(){
- voiceDrawer.classList.add("open");
- drawerOverlay.classList.add("visible");
-}
-
-function closeVoiceMenu(){
- voiceDrawer.classList.remove("open");
- drawerOverlay.classList.remove("visible");
-}
-
-document.getElementById("voiceMenuButton").onclick=openVoiceMenu;
-document.getElementById("closeVoiceMenu").onclick=closeVoiceMenu;
-drawerOverlay.onclick=closeVoiceMenu;
-
-/* Зміна мови */
-document.querySelectorAll(".language-option").forEach(button=>{
- button.onclick=()=>{
-  voiceLanguage=button.dataset.lang;
-
-  try{
-   localStorage.setItem("alertVoiceLanguage",voiceLanguage);
-  }catch(e){}
-
-  speechQueue=[];
-
-  if("speechSynthesis" in window){
-   speechSynthesis.cancel();
-   speaking=false;
-  }
-
-  applyLanguage();
-  closeVoiceMenu();
- };
-});
-
-/* Журнал подій */
-function addLog(type,name){
- eventHistory.unshift({
-  type,
-  name,
-  time:new Date()
- });
-
- if(eventHistory.length>100)eventHistory.pop();
- renderLog();
-}
-
-function renderLog(){
- logBox.replaceChildren();
-
- if(!eventHistory.length){
-  logBox.textContent=tr("noEvents");
-  return;
- }
-
- eventHistory.forEach(event=>{
-  const e=document.createElement("div");
-  e.className="log-entry";
-
-  const prefix=event.type==="alert"?"alertLog":"clearLog";
-  e.textContent=
-   event.time.toLocaleTimeString(
-    voiceLanguage==="en-US"?"en-US":
-    voiceLanguage==="ru-RU"?"ru-RU":"uk-UA"
-   )+" — "+tr(prefix)+getRegionName(event.name);
-
-  logBox.appendChild(e);
- });
-}
-
-/* Голосові повідомлення */
-function makeSpeechMessage(type,name){
- const prefix=type==="alert"?"voiceAlert":"voiceClear";
- return tr(prefix)+getRegionName(name);
-}
-
-function speak(message){
- if(!("speechSynthesis" in window))return;
- speechQueue.push(message);
- processSpeech();
-}
-
-function processSpeech(){
- if(speaking||!speechQueue.length)return;
-
- speaking=true;
- const u=new SpeechSynthesisUtterance(speechQueue.shift());
- u.lang=voiceLanguage;
-
- u.onend=()=>{
-  speaking=false;
-  processSpeech();
- };
-
- u.onerror=()=>{
-  speaking=false;
-  processSpeech();
- };
-
- speechSynthesis.speak(u);
-}
-
-/* Перемикачі регіонів */
-function renderToggle(name){
- const b=toggleButtons.get(name);
- if(!b)return;
-
- const on=enabled.get(name);
- b.classList.toggle("enabled",on);
- b.setAttribute("aria-pressed",String(on));
- b.querySelector(".state").textContent=on?tr("on"):tr("off");
-
- const c=cards.get(name);
- if(c){
-  c.classList.toggle("muted",!on);
-
-  if(!on){
-   c.classList.remove("active");
-   c.querySelector("small").textContent=tr("disabled");
-  }else{
-   c.querySelector("small").textContent=
-    previous.has(name)?tr("activeAlert"):tr("noAlert");
-  }
- }
-}
-
-names.forEach(name=>{
- const b=document.createElement("button");
- b.type="button";
- b.className="region-toggle enabled";
- b.dataset.region=name;
- b.setAttribute("aria-pressed","true");
-
- const title=document.createElement("span");
- title.className="region-name";
- title.textContent=getRegionName(name);
-
- const state=document.createElement("span");
- state.className="state";
- state.textContent=tr("on");
-
- b.append(title,state);
-
- b.addEventListener("click",()=>{
-  enabled.set(name,!enabled.get(name));
-  renderToggle(name);
-
-  if(!enabled.get(name))previous.delete(name);
- });
-
- settings.appendChild(b);
- toggleButtons.set(name,b);
-
- const c=document.createElement("div");
- c.className="region";
-
- const strong=document.createElement("strong");
- strong.textContent=getRegionName(name);
-
- const small=document.createElement("small");
- small.textContent=tr("noAlert");
-
- c.append(strong,small);
- regions.appendChild(c);
- cards.set(name,c);
-});
-
-/* Усі регіони */
-document.getElementById("allOn").onclick=()=>{
- names.forEach(n=>{
-  enabled.set(n,true);
-  renderToggle(n);
- });
 };
 
-document.getElementById("allOff").onclick=()=>{
- names.forEach(n=>{
-  enabled.set(n,false);
-  renderToggle(n);
-  previous.delete(n);
- });
+let language =
+  localStorage.getItem("alertVoiceLanguage") || "uk";
 
- statusBox.dataset.state="allDisabled";
- statusBox.textContent=tr("allDisabled");
-};
+let running = false;
+let timer = null;
+let initialSnapshotLoaded = false;
+let previousAlerts = new Set();
+let currentAlertsData = [];
 
-/* Меню регіонів закрите при вході */
-let menusHidden=true;
+const selectedRegions = new Set(REGIONS);
 
-const settingsPanel=document.getElementById("settingsPanel");
-const regionOverview=document.getElementById("regionOverview");
-const toggleMenusButton=document.getElementById("toggleMenus");
+const $ = id => document.getElementById(id);
 
-function setMenusHidden(hidden){
- menusHidden=hidden;
-
- settingsPanel.classList.toggle("hidden",hidden);
- regionOverview.classList.toggle("hidden",hidden);
-
- toggleMenusButton.textContent=hidden
-  ?tr("showMenus"):tr("hideMenus");
-
- toggleMenusButton.setAttribute("aria-expanded",String(!hidden));
+function t(key) {
+  return TRANSLATIONS[language][key] || key;
 }
 
-toggleMenusButton.onclick=()=>{
- setMenusHidden(!menusHidden);
-};
+function applyLanguage() {
+  document.documentElement.lang = language;
 
-/* Оновлення статусу */
-function renderStatus(current){
- const count=current.size;
+  $("title").textContent = t("title");
+  $("subtitle").textContent = t("subtitle");
+  $("languageTitle").textContent = t("languageTitle");
+  $("startButton").textContent = t("start");
+  $("stopButton").textContent = t("stop");
+  $("regionsTitle").textContent = t("regionsTitle");
+  $("allOn").textContent = t("allOn");
+  $("allOff").textContent = t("allOff");
+  $("currentTitle").textContent = t("currentTitle");
+  $("journalTitle").textContent = t("journalTitle");
+  $("clearLog").textContent = t("clearLog");
+  $("backgroundTitle").textContent = t("backgroundTitle");
+  $("backgroundText").textContent = t("backgroundText");
 
- statusBox.dataset.state="normal";
+  $("menuButton").textContent =
+    $("regionMenu").classList.contains("hidden")
+      ? t("menuShow")
+      : t("menuHide");
 
- statusBox.textContent=count
-  ?tr("activeCount")+count+tr("activeSuffix")
-  :tr("noCurrent");
+  $("status").textContent =
+    running ? t("running") : t("stopped");
+
+  renderCurrentAlerts();
 }
 
-/* Отримання даних із Worker */
-async function update(){
- try{
-  const r=await fetch(WORKER_URL+"?t="+Date.now(),{
-   method:"GET",
-   mode:"cors",
-   cache:"no-store",
-   headers:{"Accept":"application/json"}
+function renderRegions() {
+  const container = $("regions");
+  container.innerHTML = "";
+
+  REGIONS.forEach(region => {
+    const label = document.createElement("label");
+    label.className = "region";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = selectedRegions.has(region);
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        selectedRegions.add(region);
+      } else {
+        selectedRegions.delete(region);
+      }
+
+      renderCurrentAlerts();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = region;
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+    container.appendChild(label);
   });
+}
 
-  if(!r.ok)throw Error("HTTP "+r.status);
+function addLog(message) {
+  const journal = $("journal");
 
-  if(!(r.headers.get("content-type")||"").includes("application/json"))
-   throw Error(tr("serverError"));
+  if (journal.querySelector(".no-alerts")) {
+    journal.innerHTML = "";
+  }
 
-  const d=await r.json();
+  const item = document.createElement("div");
+  item.className = "log-item";
 
-  if(!Array.isArray(d.alerts))
-   throw Error(tr("formatError"));
+  const time = document.createElement("div");
+  time.className = "log-time";
+  time.textContent = new Date().toLocaleString();
 
-  const current=new Set(
-   d.alerts
-    .filter(x=>x&&x.alert_type==="air_raid")
-    .map(x=>String(x.location_title||"").trim())
-    .filter(n=>enabled.get(n)===true)
+  const text = document.createElement("div");
+  text.textContent = message;
+
+  item.appendChild(time);
+  item.appendChild(text);
+
+  journal.prepend(item);
+
+  while (journal.children.length > 200) {
+    journal.removeChild(journal.lastChild);
+  }
+}
+
+function speak(message) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+
+  const voiceLanguages = {
+    uk: "uk-UA",
+    ru: "ru-RU",
+    en: "en-US"
+  };
+
+  utterance.lang = voiceLanguages[language] || "uk-UA";
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function notify(message) {
+  if ("Notification" in window &&
+      Notification.permission === "granted") {
+    new Notification(t("title"), {
+      body: message
+    });
+  }
+}
+
+async function requestNotificationPermission() {
+  if (!("Notification" in window)) return;
+
+  if (Notification.permission === "default") {
+    try {
+      await Notification.requestPermission();
+    } catch (e) {
+      console.log("Notification permission unavailable", e);
+    }
+  }
+}
+
+function getRegion(alert) {
+  return alert.location_title || alert.location_name || "";
+}
+
+function getAlertKey(alert) {
+  return [
+    getRegion(alert),
+    alert.alert_type || "air_raid"
+  ].join("|");
+}
+
+function isAirRaid(alert) {
+  return alert.alert_type === "air_raid";
+}
+
+function renderCurrentAlerts() {
+  const container = $("currentAlerts");
+
+  const visible = currentAlertsData.filter(alert =>
+    selectedRegions.has(getRegion(alert))
   );
 
-  names.forEach(n=>{
-   const c=cards.get(n);
-   const on=enabled.get(n);
-   const active=on&&current.has(n);
+  container.innerHTML = "";
 
-   c.classList.toggle("active",active);
-   c.classList.toggle("muted",!on);
+  if (visible.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "no-alerts";
+    empty.textContent =
+      selectedRegions.size === 0
+        ? t("noRegions")
+        : t("empty");
 
-   c.querySelector("small").textContent=
-    !on?tr("disabled"):
-    active?tr("activeAlert"):tr("noAlert");
+    container.appendChild(empty);
+    return;
+  }
+
+  visible.forEach(alert => {
+    const item = document.createElement("div");
+    item.className = "alert-item";
+    item.textContent = "🔴 " + getRegion(alert) +
+      " — " + t("alarm");
+
+    container.appendChild(item);
   });
-
-  for(const n of current){
-   if(!previous.has(n)){
-    addLog("alert",n);
-    speak(makeSpeechMessage("alert",n));
-   }
-  }
-
-  for(const n of previous){
-   if(!current.has(n)){
-    addLog("clear",n);
-    speak(makeSpeechMessage("clear",n));
-   }
-  }
-
-  previous=current;
-  renderStatus(current);
-
-  updated.textContent=tr("updated")+
-   new Date().toLocaleTimeString(
-    voiceLanguage==="en-US"?"en-US":
-    voiceLanguage==="ru-RU"?"ru-RU":"uk-UA"
-   );
-
-  connection.dataset.state="connected";
-  connection.textContent=tr("connected");
-  connection.style.color="#20d987";
-
- }catch(e){
-  connection.dataset.state="error";
-  connection.textContent=tr("error")+e.message;
-  connection.style.color="#ff7777";
-  statusBox.dataset.state="nodata";
-  statusBox.textContent=tr("noData");
- }
 }
 
-/* Запуск моніторингу */
-document.getElementById("start").onclick=async()=>{
- if(running)return;
+async function update() {
+  if (!running) return;
 
- running=true;
- connection.dataset.state="running";
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
 
- await update();
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
 
- if(running){
-  timer=setInterval(update,30000);
-  speak(tr("monitoringOn"));
- }
-};
+    const data = await response.json();
 
-/* Зупинка моніторингу */
-document.getElementById("stop").onclick=()=>{
- running=false;
- clearInterval(timer);
- timer=null;
- speechQueue=[];
+    let alerts = Array.isArray(data)
+      ? data
+      : data.alerts;
 
- if("speechSynthesis" in window)
-  speechSynthesis.cancel();
+    if (!Array.isArray(alerts)) {
+      throw new Error("Неверный формат ответа Worker");
+    }
 
- speaking=false;
- connection.dataset.state="stopped";
- connection.textContent=tr("stopped");
- connection.style.color="#ffd166";
-};
+    const activeAlerts = alerts.filter(alert =>
+      isAirRaid(alert) &&
+      REGIONS.includes(getRegion(alert))
+    );
 
-/* Початкове відображення */
-setMenusHidden(true);
+    const newSet = new Set(
+      activeAlerts.map(getAlertKey)
+    );
+
+    if (!initialSnapshotLoaded) {
+      previousAlerts = newSet;
+      currentAlertsData = activeAlerts;
+      initialSnapshotLoaded = true;
+
+      renderCurrentAlerts();
+
+    } else {
+      // Новые тревоги
+      for (const alert of activeAlerts) {
+        const region = getRegion(alert);
+        const key = getAlertKey(alert);
+
+        if (!previousAlerts.has(key) &&
+            selectedRegions.has(region)) {
+
+          const message = region + " — " + t("alarm");
+
+          addLog(message);
+          speak(message);
+          notify(message);
+        }
+      }
+
+      // Отбои тревог
+      for (const oldKey of previousAlerts) {
+        if (!newSet.has(oldKey)) {
+          const region = oldKey.split("|")[0];
+
+          if (selectedRegions.has(region)) {
+            const message = region + " — " + t("end");
+
+            addLog(message);
+            speak(message);
+            notify(message);
+          }
+        }
+      }
+
+      previousAlerts = newSet;
+      currentAlertsData = activeAlerts;
+
+      renderCurrentAlerts();
+    }
+
+    $("lastUpdate").textContent =
+      t("lastUpdate") + ": " +
+      new Date().toLocaleTimeString();
+
+  } catch (error) {
+    console.error(error);
+
+    $("lastUpdate").textContent =
+      t("error") + ": " + error.message;
+  }
+}
+
+function startMonitoring() {
+  if (running) return;
+
+  running = true;
+  initialSnapshotLoaded = false;
+  previousAlerts = new Set();
+
+  $("status").textContent = t("running");
+  $("status").className = "status active";
+
+  requestNotificationPermission();
+
+  update();
+
+  timer = setInterval(() => {
+    update();
+  }, 30000);
+}
+
+function stopMonitoring() {
+  running = false;
+
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  $("status").textContent = t("stopped");
+  $("status").className = "status inactive";
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+$("startButton").addEventListener("click", startMonitoring);
+$("stopButton").addEventListener("click", stopMonitoring);
+
+$("allOn").addEventListener("click", () => {
+  REGIONS.forEach(region => selectedRegions.add(region));
+  renderRegions();
+  renderCurrentAlerts();
+});
+
+$("allOff").addEventListener("click", () => {
+  selectedRegions.clear();
+  renderRegions();
+  renderCurrentAlerts();
+});
+
+$("menuButton").addEventListener("click", () => {
+  $("regionMenu").classList.toggle("hidden");
+
+  $("menuButton").textContent =
+    $("regionMenu").classList.contains("hidden")
+      ? t("menuShow")
+      : t("menuHide");
+});
+
+$("clearLog").addEventListener("click", () => {
+  $("journal").innerHTML =
+    '<div class="no-alerts">' + t("emptyLog") + '</div>';
+});
+
+$("language").value = language;
+
+$("language").addEventListener("change", event => {
+  language = event.target.value;
+
+  localStorage.setItem("alertVoiceLanguage", language);
+
+  applyLanguage();
+});
+
+renderRegions();
 applyLanguage();
 </script>
 
