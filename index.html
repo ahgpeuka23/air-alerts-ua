@@ -1,13 +1,11 @@
 
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>Повітряна тривога України</title>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Воздушная тревога Украины</title>
 
 <style>
 *{box-sizing:border-box}
@@ -42,30 +40,7 @@ h2{font-size:19px;margin:22px 0 10px}
 footer{text-align:center;color:#aab5c5;font-size:12px;padding:20px}
 .hidden{display:none!important}
 
-#map{
- width:100%;
- height:420px;
- border-radius:10px;
- overflow:hidden;
- background:#26364c;
- z-index:1;
-}
-#currentAlerts{line-height:1.6;font-size:15px}
-.current-alert{
- padding:10px;
- margin:7px 0;
- background:#8e2935;
- border-radius:8px;
- font-weight:bold;
-}
-.no-current-alert{
- padding:10px;
- background:#26364c;
- border-radius:8px;
- color:#c2ccda;
-}
-.leaflet-container{font-family:Arial,sans-serif}
-
+/* Боковое меню выбора языка */
 #voiceMenuButton{
  position:fixed;right:0;top:42%;z-index:1001;
  background:#2869a8;color:white;
@@ -110,7 +85,6 @@ footer{text-align:center;color:#aab5c5;font-size:12px;padding:20px}
  main{padding:10px}
  .panel{padding:12px}
  #voiceMenuButton{top:38%;font-size:12px}
- #map{height:350px}
 }
 </style>
 </head>
@@ -118,276 +92,148 @@ footer{text-align:center;color:#aab5c5;font-size:12px;padding:20px}
 <body>
 
 <header>
-<h1 id="pageTitle">ПОВІТРЯНА ТРИВОГА УКРАЇНИ</h1>
-<div id="connection">Очікування підключення</div>
+<h1>ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ</h1>
+<div id="connection">Ожидание подключения</div>
 </header>
 
 <main>
 
 <section class="panel">
-<div id="status">ДАНІ ЩЕ НЕ ОТРИМАНІ</div>
-<div id="updated">Останнє оновлення: —</div>
+<div id="status">ДАННЫЕ ЕЩЁ НЕ ПОЛУЧЕНЫ</div>
+<div id="updated">Последнее обновление: —</div>
 </section>
 
 <div class="controls">
-<button id="start">УВІМКНУТИ МОНІТОРИНГ</button>
-<button id="stop">ЗУПИНИТИ</button>
-<button id="toggleMenus" aria-expanded="false">
-Показати меню міст і областей
-</button>
+<button id="start">ВКЛЮЧИТЬ МОНИТОРИНГ</button>
+<button id="stop">ОСТАНОВИТЬ</button>
+<button id="toggleMenus">Скрыть меню городов и областей</button>
 </div>
 
-<div id="settingsPanel" class="hidden">
+<div id="settingsPanel">
 <section class="panel">
-<h2 id="settingsTitle">Налаштування регіонів</h2>
-<p class="hint" id="settingsHint">
-Натискай на назву регіону, щоб увімкнути або вимкнути його відстеження.
-Вимкнений регіон не буде відображатися як активний, потрапляти до журналу або озвучуватися.
-Налаштування діє лише на цьому пристрої та в цьому браузері.
-Воно не вимикає офіційні сигнали повітряної тривоги.
+<h2>Настройка регионов</h2>
+<p class="hint">
+Нажимай на название региона, чтобы включать или отключать его отслеживание.
+Выключенный регион не будет отображаться как активный, попадать в журнал или озвучиваться.
+Настройка действует только на этом устройстве и в этом браузере.
+Она не отключает официальные сигналы тревоги.
 </p>
 <div class="controls">
-<button id="allOn">Увімкнути всі</button>
-<button id="allOff">Вимкнути всі</button>
+<button id="allOn">Включить все</button>
+<button id="allOff">Отключить все</button>
 </div>
 <div id="settings"></div>
 </section>
 </div>
 
-<div id="regionOverview" class="hidden">
-<h2 id="overviewTitle">Поточна ситуація</h2>
+<div id="regionOverview">
+<h2>Текущая обстановка</h2>
 <div id="regions"></div>
 </div>
 
-<section class="panel">
-<h2 id="mapTitle">Карта повітряних тривог</h2>
-<div id="map"></div>
-<p class="hint" id="mapHint">
-Позначки показують приблизне розташування обласних центрів, а не точні межі тривог.
-</p>
-</section>
-
-<section class="panel">
-<h2 id="currentAlertsTitle">Поточні тривоги</h2>
-<div id="currentAlerts">Активних тривог немає.</div>
-</section>
-
-<h2 id="logTitle">Журнал подій</h2>
-<section class="panel" id="log">Подій поки немає.</section>
+<h2>Журнал событий</h2>
+<section class="panel" id="log">Событий пока нет.</section>
 
 </main>
 
-<footer id="footerText">
-Допоміжний сервіс. Не замінює офіційні оповіщення та вказівки місцевої влади.
+<footer>
+Вспомогательный сервис. Не заменяет официальные оповещения и указания местных властей.
 </footer>
 
-<button id="voiceMenuButton">МОВА</button>
+<!-- Кнопка и боковое меню языка -->
+<button id="voiceMenuButton">ЯЗЫК ГОЛОСА</button>
 <div id="drawerOverlay"></div>
 
 <aside id="voiceDrawer">
 <button id="closeVoiceMenu">✕</button>
-<h2 id="languageTitle">Мова голосових сповіщень</h2>
-<p class="hint" id="languageHint">Обери мову інтерфейсу та голосових повідомлень.</p>
+<h2>Язык голосовых оповещений</h2>
+<p class="hint">Выбери язык, на котором будут звучать сообщения.</p>
 
-<button class="language-option" data-lang="uk-UA">🇺🇦 Українська</button>
-<button class="language-option" data-lang="ru-RU">Русский</button>
-<button class="language-option" data-lang="en-US">🇬🇧 English</button>
+<button class="language-option" data-lang="uk-UA">
+🇺🇦 Украинский
+</button>
 
-<div id="currentLanguage">Обрано: Українська</div>
+<button class="language-option" data-lang="ru-RU">
+Русский
+</button>
+
+<button class="language-option" data-lang="en-US">
+🇬🇧 English
+</button>
+
+<div id="currentLanguage">Выбран: Украинский</div>
 </aside>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 const WORKER_URL="https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 
 const names=[
-"Вінницька область","Волинська область","Дніпропетровська область",
-"Житомирська область","Закарпатська область","Запорізька область",
-"Івано-Франківська область","Київська область","Кіровоградська область",
-"Львівська область","Миколаївська область","Одеська область",
-"Полтавська область","Рівненська область","Сумська область",
-"Тернопільська область","Харківська область","Херсонська область",
-"Хмельницька область","Черкаська область","Чернівецька область",
-"Чернігівська область","м. Київ"
+"Вінницька область",
+"Волинська область",
+"Дніпропетровська область",
+"Житомирська область",
+"Закарпатська область",
+"Запорізька область",
+"Івано-Франківська область",
+"Київська область",
+"Кіровоградська область",
+"Львівська область",
+"Миколаївська область",
+"Одеська область",
+"Полтавська область",
+"Рівненська область",
+"Сумська область",
+"Тернопільська область",
+"Харківська область",
+"Херсонська область",
+"Хмельницька область",
+"Черкаська область",
+"Чернівецька область",
+"Чернігівська область",
+"м. Київ"
 ];
 
+// Перевод названий регионов для голосовых сообщений
 const regionNames={
-"Вінницька область":{uk:"Вінницька область",ru:"Винницкая область",en:"Vinnytsia region"},
-"Волинська область":{uk:"Волинська область",ru:"Волынская область",en:"Volyn region"},
-"Дніпропетровська область":{uk:"Дніпропетровська область",ru:"Днепропетровская область",en:"Dnipropetrovsk region"},
-"Житомирська область":{uk:"Житомирська область",ru:"Житомирская область",en:"Zhytomyr region"},
-"Закарпатська область":{uk:"Закарпатська область",ru:"Закарпатская область",en:"Zakarpattia region"},
-"Запорізька область":{uk:"Запорізька область",ru:"Запорожская область",en:"Zaporizhzhia region"},
-"Івано-Франківська область":{uk:"Івано-Франківська область",ru:"Ивано-Франковская область",en:"Ivano-Frankivsk region"},
-"Київська область":{uk:"Київська область",ru:"Киевская область",en:"Kyiv region"},
-"Кіровоградська область":{uk:"Кіровоградська область",ru:"Кировоградская область",en:"Kirovohrad region"},
-"Львівська область":{uk:"Львівська область",ru:"Львовская область",en:"Lviv region"},
-"Миколаївська область":{uk:"Миколаївська область",ru:"Николаевская область",en:"Mykolaiv region"},
-"Одеська область":{uk:"Одеська область",ru:"Одесская область",en:"Odesa region"},
-"Полтавська область":{uk:"Полтавська область",ru:"Полтавская область",en:"Poltava region"},
-"Рівненська область":{uk:"Рівненська область",ru:"Ровненская область",en:"Rivne region"},
-"Сумська область":{uk:"Сумська область",ru:"Сумская область",en:"Sumy region"},
-"Тернопільська область":{uk:"Тернопільська область",ru:"Тернопольская область",en:"Ternopil region"},
-"Харківська область":{uk:"Харківська область",ru:"Харьковская область",en:"Kharkiv region"},
-"Херсонська область":{uk:"Херсонська область",ru:"Херсонская область",en:"Kherson region"},
-"Хмельницька область":{uk:"Хмельницька область",ru:"Хмельницкая область",en:"Khmelnytskyi region"},
-"Черкаська область":{uk:"Черкаська область",ru:"Черкасская область",en:"Cherkasy region"},
-"Чернівецька область":{uk:"Чернівецька область",ru:"Черновицкая область",en:"Chernivtsi region"},
-"Чернігівська область":{uk:"Чернігівська область",ru:"Черниговская область",en:"Chernihiv region"},
-"м. Київ":{uk:"м. Київ",ru:"г. Киев",en:"Kyiv"}
-};
-
-const translations={
-"uk-UA":{
-pageTitle:"ПОВІТРЯНА ТРИВОГА УКРАЇНИ",
-waiting:"Очікування підключення",
-noData:"ДАНІ ЩЕ НЕ ОТРИМАНІ",
-updated:"Останнє оновлення: ",
-start:"УВІМКНУТИ МОНІТОРИНГ",
-stop:"ЗУПИНИТИ",
-showMenus:"Показати меню міст і областей",
-hideMenus:"Приховати меню міст і областей",
-settingsTitle:"Налаштування регіонів",
-settingsHint:"Натискай на назву регіону, щоб увімкнути або вимкнути його відстеження. Вимкнений регіон не буде відображатися як активний, потрапляти до журналу або озвучуватися. Налаштування діє лише на цьому пристрої та в цьому браузері. Воно не вимикає офіційні сигнали повітряної тривоги.",
-allOn:"Увімкнути всі",
-allOff:"Вимкнути всі",
-overviewTitle:"Поточна ситуація",
-mapTitle:"Карта повітряних тривог",
-mapHint:"Позначки показують приблизне розташування обласних центрів, а не точні межі тривог.",
-currentAlertsTitle:"Поточні тривоги",
-noCurrentAlerts:"Активних тривог немає.",
-logTitle:"Журнал подій",
-noEvents:"Подій поки немає.",
-footer:"Допоміжний сервіс. Не замінює офіційні оповіщення та вказівки місцевої влади.",
-languageButton:"МОВА",
-languageTitle:"Мова голосових сповіщень",
-languageHint:"Обери мову інтерфейсу та голосових повідомлень.",
-selected:"Обрано: ",
-on:"УВІМК",
-off:"ВИМК",
-disabled:"Відстеження вимкнено",
-noAlert:"Немає тривоги",
-activeAlert:"ПОВІТРЯНА ТРИВОГА",
-connected:"Підключення працює",
-stopped:"Моніторинг зупинено",
-error:"Помилка підключення: ",
-noCurrent:"У ВИБРАНИХ РЕГІОНАХ НЕМАЄ ТРИВОГ",
-activeCount:"ТРИВОГА В ",
-activeSuffix:" ВИБРАНИХ РЕГІОНАХ",
-allDisabled:"Усі регіони вимкнені",
-alertLog:"ПОВІТРЯНА ТРИВОГА: ",
-clearLog:"ВІДБІЙ: ",
-voiceAlert:"Увага! Повітряна тривога. ",
-voiceClear:"Відбій повітряної тривоги. ",
-serverError:"Сервер повернув не JSON",
-formatError:"Неправильний формат даних"
-},
-"ru-RU":{
-pageTitle:"ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ",
-waiting:"Ожидание подключения",
-noData:"ДАННЫЕ ЕЩЁ НЕ ПОЛУЧЕНЫ",
-updated:"Последнее обновление: ",
-start:"ВКЛЮЧИТЬ МОНИТОРИНГ",
-stop:"ОСТАНОВИТЬ",
-showMenus:"Показать меню городов и областей",
-hideMenus:"Скрыть меню городов и областей",
-settingsTitle:"Настройка регионов",
-settingsHint:"Нажимай на название региона, чтобы включать или отключать его отслеживание. Выключенный регион не будет отображаться как активный, попадать в журнал или озвучиваться. Настройка действует только на этом устройстве и в этом браузере. Она не отключает официальные сигналы воздушной тревоги.",
-allOn:"Включить все",
-allOff:"Отключить все",
-overviewTitle:"Текущая обстановка",
-mapTitle:"Карта воздушных тревог",
-mapHint:"Метки показывают примерное расположение областных центров, а не точные границы тревог.",
-currentAlertsTitle:"Текущие тревоги",
-noCurrentAlerts:"Активных тревог нет.",
-logTitle:"Журнал событий",
-noEvents:"Событий пока нет.",
-footer:"Вспомогательный сервис. Не заменяет официальные оповещения и указания местных властей.",
-languageButton:"ЯЗЫК",
-languageTitle:"Язык голосовых оповещений",
-languageHint:"Выбери язык интерфейса и голосовых сообщений.",
-selected:"Выбран: ",
-on:"ВКЛ",
-off:"ВЫКЛ",
-disabled:"Отслеживание выключено",
-noAlert:"Нет тревоги",
-activeAlert:"ВОЗДУШНАЯ ТРЕВОГА",
-connected:"Подключение работает",
-stopped:"Мониторинг остановлен",
-error:"Ошибка подключения: ",
-noCurrent:"В ВЫБРАННЫХ РЕГИОНАХ НЕТ ТРЕВОГ",
-activeCount:"ТРЕВОГА В ",
-activeSuffix:" ВЫБРАННЫХ РЕГИОНАХ",
-allDisabled:"Все регионы отключены",
-alertLog:"ВОЗДУШНАЯ ТРЕВОГА: ",
-clearLog:"ОТБОЙ: ",
-voiceAlert:"Внимание! Воздушная тревога. ",
-voiceClear:"Отбой воздушной тревоги. ",
-serverError:"Сервер вернул не JSON",
-formatError:"Неверный формат данных"
-},
-"en-US":{
-pageTitle:"UKRAINE AIR RAID ALERT",
-waiting:"Waiting for connection",
-noData:"DATA NOT RECEIVED YET",
-updated:"Last update: ",
-start:"START MONITORING",
-stop:"STOP",
-showMenus:"Show regions and cities",
-hideMenus:"Hide regions and cities",
-settingsTitle:"Region settings",
-settingsHint:"Select a region to enable or disable its monitoring. Disabled regions will not appear as active, be added to the event log, or be announced. This setting applies only to this device and browser. It does not disable official air raid alerts.",
-allOn:"Enable all",
-allOff:"Disable all",
-overviewTitle:"Current situation",
-mapTitle:"Air raid map",
-mapHint:"Markers show approximate regional center locations, not exact alert boundaries.",
-currentAlertsTitle:"Current alerts",
-noCurrentAlerts:"There are no active alerts.",
-logTitle:"Event log",
-noEvents:"No events yet.",
-footer:"Auxiliary service. Does not replace official alerts or instructions from local authorities.",
-languageButton:"LANGUAGE",
-languageTitle:"Voice notification language",
-languageHint:"Choose the language for the interface and voice notifications.",
-selected:"Selected: ",
-on:"ON",
-off:"OFF",
-disabled:"Monitoring disabled",
-noAlert:"No alert",
-activeAlert:"AIR RAID ALERT",
-connected:"Connection working",
-stopped:"Monitoring stopped",
-error:"Connection error: ",
-noCurrent:"NO ALERTS IN SELECTED REGIONS",
-activeCount:"ALERT IN ",
-activeSuffix:" SELECTED REGIONS",
-allDisabled:"All regions disabled",
-alertLog:"AIR RAID ALERT: ",
-clearLog:"ALL CLEAR: ",
-voiceAlert:"Warning! Air raid alert. ",
-voiceClear:"Air raid alert is over. ",
-serverError:"Server did not return JSON",
-formatError:"Invalid data format"
-}
+"Вінницька область":{ru:"Винницкая область",en:"Vinnytsia region"},
+"Волинська область":{ru:"Волынская область",en:"Volyn region"},
+"Дніпропетровська область":{ru:"Днепропетровская область",en:"Dnipropetrovsk region"},
+"Житомирська область":{ru:"Житомирская область",en:"Zhytomyr region"},
+"Закарпатська область":{ru:"Закарпатская область",en:"Zakarpattia region"},
+"Запорізька область":{ru:"Запорожская область",en:"Zaporizhzhia region"},
+"Івано-Франківська область":{ru:"Ивано-Франковская область",en:"Ivano-Frankivsk region"},
+"Київська область":{ru:"Киевская область",en:"Kyiv region"},
+"Кіровоградська область":{ru:"Кировоградская область",en:"Kirovohrad region"},
+"Львівська область":{ru:"Львовская область",en:"Lviv region"},
+"Миколаївська область":{ru:"Николаевская область",en:"Mykolaiv region"},
+"Одеська область":{ru:"Одесская область",en:"Odesa region"},
+"Полтавська область":{ru:"Полтавская область",en:"Poltava region"},
+"Рівненська область":{ru:"Ровненская область",en:"Rivne region"},
+"Сумська область":{ru:"Сумская область",en:"Sumy region"},
+"Тернопільська область":{ru:"Тернопольская область",en:"Ternopil region"},
+"Харківська область":{ru:"Харьковская область",en:"Kharkiv region"},
+"Херсонська область":{ru:"Херсонская область",en:"Kherson region"},
+"Хмельницька область":{ru:"Хмельницкая область",en:"Khmelnytskyi region"},
+"Черкаська область":{ru:"Черкасская область",en:"Cherkasy region"},
+"Чернівецька область":{ru:"Черновицкая область",en:"Chernivtsi region"},
+"Чернігівська область":{ru:"Черниговская область",en:"Chernihiv region"},
+"м. Київ":{ru:"город Киев",en:"Kyiv"}
 };
 
 const languageNames={
-"uk-UA":"Українська",
+"uk-UA":"Украинский",
 "ru-RU":"Русский",
 "en-US":"English"
 };
 
 let voiceLanguage="uk-UA";
 try{
- const saved=localStorage.getItem("alertVoiceLanguage");
- if(languageNames[saved])voiceLanguage=saved;
+ const savedLanguage=localStorage.getItem("alertVoiceLanguage");
+ if(languageNames[savedLanguage])voiceLanguage=savedLanguage;
 }catch(e){}
 
 const enabled=new Map(names.map(n=>[n,true]));
 const cards=new Map();
-const toggleButtons=new Map();
 
 const settings=document.getElementById("settings");
 const regions=document.getElementById("regions");
@@ -395,206 +241,12 @@ const logBox=document.getElementById("log");
 const statusBox=document.getElementById("status");
 const connection=document.getElementById("connection");
 const updated=document.getElementById("updated");
-const currentAlertsBox=document.getElementById("currentAlerts");
 
 let previous=new Set();
 let timer=null;
 let running=false;
 let speechQueue=[];
 let speaking=false;
-let eventHistory=[];
-let hasInitialSnapshot=false;
-let map=null;
-const mapMarkers=new Map();
-let requestInProgress=false;
-
-function tr(key){
- return translations[voiceLanguage][key]||key;
-}
-
-function getRegionName(name){
- const item=regionNames[name];
- if(!item)return name;
- const code=voiceLanguage==="uk-UA"?"uk":
-  voiceLanguage==="ru-RU"?"ru":"en";
- return item[code]||name;
-}
-
-/* Координаты областных центров */
-const regionCoordinates={
-"Вінницька область":[49.2331,28.4682],
-"Волинська область":[50.7472,25.3254],
-"Дніпропетровська область":[48.4647,35.0462],
-"Житомирська область":[50.2547,28.6587],
-"Закарпатська область":[48.6208,22.2879],
-"Запорізька область":[47.8388,35.1396],
-"Івано-Франківська область":[48.9226,24.7111],
-"Київська область":[50.4501,30.5234],
-"Кіровоградська область":[48.5079,32.2623],
-"Львівська область":[49.8397,24.0297],
-"Миколаївська область":[46.9750,31.9946],
-"Одеська область":[46.4825,30.7233],
-"Полтавська область":[49.5883,34.5514],
-"Рівненська область":[50.6199,26.2516],
-"Сумська область":[50.9077,34.7981],
-"Тернопільська область":[49.5535,25.5948],
-"Харківська область":[49.9935,36.2304],
-"Херсонська область":[46.6354,32.6169],
-"Хмельницька область":[49.4229,26.9871],
-"Черкаська область":[49.4444,32.0598],
-"Чернівецька область":[48.2915,25.9403],
-"Чернігівська область":[51.4982,31.2893],
-"м. Київ":[50.4501,30.5234]
-};
-
-function initializeMap(){
- if(map)return;
- if(!window.L){
-  document.getElementById("map").textContent=
-   "Не вдалося завантажити карту. Перевір підключення до інтернету.";
-  return;
- }
-
- map=L.map("map").setView([48.8,31.2],5);
-
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  attribution:"&copy; OpenStreetMap contributors",
-  maxZoom:18
- }).addTo(map);
-}
-
-function renderMap(current){
- if(!map)return;
-
- names.forEach(name=>{
-  const active=enabled.get(name)&&current.has(name);
-  const coords=regionCoordinates[name];
-
-  if(!coords)return;
-
-  if(active){
-   if(!mapMarkers.has(name)){
-    const marker=L.circleMarker(coords,{
-     radius:10,
-     color:"#ffffff",
-     weight:2,
-     fillColor:"#e53945",
-     fillOpacity:0.95
-    }).addTo(map);
-
-    mapMarkers.set(name,marker);
-   }
-
-   mapMarkers.get(name).bindPopup(
-    "⚠ "+getRegionName(name)+" — "+tr("activeAlert")
-   );
-  }else if(mapMarkers.has(name)){
-   map.removeLayer(mapMarkers.get(name));
-   mapMarkers.delete(name);
-  }
- });
-}
-
-function renderCurrentAlerts(current){
- currentAlertsBox.replaceChildren();
-
- const active=[...current].filter(n=>enabled.get(n));
-
- if(!active.length){
-  const empty=document.createElement("div");
-  empty.className="no-current-alert";
-  empty.textContent=tr("noCurrentAlerts");
-  currentAlertsBox.appendChild(empty);
-  return;
- }
-
- active.forEach(name=>{
-  const item=document.createElement("div");
-  item.className="current-alert";
-  item.textContent="⚠ "+getRegionName(name);
-  currentAlertsBox.appendChild(item);
- });
-}
-
-function getVisibleCurrent(){
- return new Set([...previous].filter(n=>enabled.get(n)));
-}
-
-/* Переклад інтерфейсу */
-function applyLanguage(){
- const t=translations[voiceLanguage];
-
- document.documentElement.lang=voiceLanguage==="uk-UA"?"uk":
-  voiceLanguage==="ru-RU"?"ru":"en";
-
- document.getElementById("pageTitle").textContent=t.pageTitle;
- document.getElementById("settingsTitle").textContent=t.settingsTitle;
- document.getElementById("settingsHint").textContent=t.settingsHint;
- document.getElementById("overviewTitle").textContent=t.overviewTitle;
- document.getElementById("mapTitle").textContent=t.mapTitle;
- document.getElementById("mapHint").textContent=t.mapHint;
- document.getElementById("currentAlertsTitle").textContent=t.currentAlertsTitle;
- document.getElementById("logTitle").textContent=t.logTitle;
- document.getElementById("footerText").textContent=t.footer;
- document.getElementById("languageTitle").textContent=t.languageTitle;
- document.getElementById("languageHint").textContent=t.languageHint;
- document.getElementById("voiceMenuButton").textContent=t.languageButton;
- document.getElementById("start").textContent=t.start;
- document.getElementById("stop").textContent=t.stop;
- document.getElementById("allOn").textContent=t.allOn;
- document.getElementById("allOff").textContent=t.allOff;
-
- document.getElementById("currentLanguage").textContent=
-  t.selected+languageNames[voiceLanguage];
-
- document.getElementById("toggleMenus").textContent=
-  menusHidden?t.showMenus:t.hideMenus;
-
- document.querySelectorAll(".language-option").forEach(button=>{
-  button.classList.toggle("selected",button.dataset.lang===voiceLanguage);
- });
-
- names.forEach(name=>{
-  const b=toggleButtons.get(name);
-  if(b){
-   b.querySelector(".region-name").textContent=getRegionName(name);
-   b.querySelector(".state").textContent=
-    enabled.get(name)?t.on:t.off;
-  }
-
-  const c=cards.get(name);
-  if(c){
-   c.querySelector("strong").textContent=getRegionName(name);
-   const small=c.querySelector("small");
-   small.textContent=!enabled.get(name)?t.disabled:
-    previous.has(name)?t.activeAlert:t.noAlert;
-  }
- });
-
- renderLog();
- renderCurrentAlerts(getVisibleCurrent());
- renderMap(getVisibleCurrent());
-
- if(!running && connection.dataset.state!=="error"){
-  connection.textContent=t.waiting;
- }
-
- if(connection.dataset.state==="stopped"){
-  connection.textContent=t.stopped;
- }
-
- if(statusBox.dataset.state==="nodata"){
-  statusBox.textContent=t.noData;
- }
-
- if(statusBox.dataset.state==="allDisabled"){
-  statusBox.textContent=t.allDisabled;
- }
-
- if(statusBox.dataset.state==="normal"){
-  renderStatus(getVisibleCurrent());
- }
-}
 
 /* Боковое меню языка */
 const voiceDrawer=document.getElementById("voiceDrawer");
@@ -614,66 +266,73 @@ document.getElementById("voiceMenuButton").onclick=openVoiceMenu;
 document.getElementById("closeVoiceMenu").onclick=closeVoiceMenu;
 drawerOverlay.onclick=closeVoiceMenu;
 
-/* Смена языка */
+function updateLanguageButtons(){
+ document.querySelectorAll(".language-option").forEach(button=>{
+  button.classList.toggle("selected",button.dataset.lang===voiceLanguage);
+ });
+ document.getElementById("currentLanguage").textContent=
+  "Выбран: "+languageNames[voiceLanguage];
+}
+
 document.querySelectorAll(".language-option").forEach(button=>{
  button.onclick=()=>{
   voiceLanguage=button.dataset.lang;
+  try{localStorage.setItem("alertVoiceLanguage",voiceLanguage)}catch(e){}
+  updateLanguageButtons();
 
-  try{
-   localStorage.setItem("alertVoiceLanguage",voiceLanguage);
-  }catch(e){}
-
+  // Сбрасываем сообщения в очереди, чтобы не смешивать языки
   speechQueue=[];
-
   if("speechSynthesis" in window){
    speechSynthesis.cancel();
    speaking=false;
   }
 
-  applyLanguage();
   closeVoiceMenu();
  };
 });
 
-/* Журнал событий */
-function addLog(type,name){
- eventHistory.unshift({
-  type,
-  name,
-  time:new Date()
- });
+updateLanguageButtons();
 
- if(eventHistory.length>100)eventHistory.pop();
- renderLog();
-}
+/* Журнал */
+function addLog(message){
+ if(logBox.textContent.trim()==="Событий пока нет.")
+  logBox.textContent="";
 
-function renderLog(){
- logBox.replaceChildren();
+ const e=document.createElement("div");
+ e.className="log-entry";
+ e.textContent=new Date().toLocaleTimeString("ru-RU")+" — "+message;
+ logBox.prepend(e);
 
- if(!eventHistory.length){
-  logBox.textContent=tr("noEvents");
-  return;
- }
-
- eventHistory.forEach(event=>{
-  const e=document.createElement("div");
-  e.className="log-entry";
-
-  const prefix=event.type==="alert"?"alertLog":"clearLog";
-  e.textContent=
-   event.time.toLocaleTimeString(
-    voiceLanguage==="en-US"?"en-US":
-    voiceLanguage==="ru-RU"?"ru-RU":"uk-UA"
-   )+" — "+tr(prefix)+getRegionName(event.name);
-
-  logBox.appendChild(e);
- });
+ while(logBox.children.length>100)
+  logBox.lastChild.remove();
 }
 
 /* Голосовые сообщения */
+function getRegionName(name){
+ if(voiceLanguage==="uk-UA")return name;
+ const item=regionNames[name];
+ if(!item)return name;
+ return voiceLanguage==="ru-RU"?item.ru:item.en;
+}
+
 function makeSpeechMessage(type,name){
- const prefix=type==="alert"?"voiceAlert":"voiceClear";
- return tr(prefix)+getRegionName(name);
+ const region=getRegionName(name);
+
+ if(voiceLanguage==="uk-UA"){
+  return type==="alert"
+   ?"Увага! Повітряна тривога. "+region
+   :"Відбій повітряної тривоги. "+region;
+ }
+
+ if(voiceLanguage==="ru-RU"){
+  return type==="alert"
+   ?"Внимание! Воздушная тревога. "+region
+   :"Отбой воздушной тревоги. "+region;
+ }
+
+ return type==="alert"
+  ?"Warning! Air raid alert. "+region
+  :"Air raid alert is over. "+region;
 }
 
 function speak(message){
@@ -686,7 +345,6 @@ function processSpeech(){
  if(speaking||!speechQueue.length)return;
 
  speaking=true;
-
  const u=new SpeechSynthesisUtterance(speechQueue.shift());
  u.lang=voiceLanguage;
 
@@ -703,55 +361,24 @@ function processSpeech(){
  speechSynthesis.speak(u);
 }
 
-/* Уведомления браузера */
-async function requestNotificationPermission(){
- if(!("Notification" in window))return;
-
- if(Notification.permission==="default"){
-  try{
-   await Notification.requestPermission();
-  }catch(e){}
- }
-}
-
-function notifyEvent(message){
- if(!("Notification" in window))return;
- if(Notification.permission!=="granted")return;
-
- try{
-  new Notification("Повітряна тривога України",{
-   body:message,
-   tag:"air-alert-"+Date.now()
-  });
- }catch(e){}
-}
-
-/* Перемикачи регионов */
+/* Создание переключателей регионов */
 function renderToggle(name){
- const b=toggleButtons.get(name);
+ const b=[...settings.children].find(x=>x.dataset.region===name);
  if(!b)return;
 
  const on=enabled.get(name);
  b.classList.toggle("enabled",on);
  b.setAttribute("aria-pressed",String(on));
- b.querySelector(".state").textContent=on?tr("on"):tr("off");
+ b.querySelector(".state").textContent=on?"ВКЛ":"ВЫКЛ";
 
  const c=cards.get(name);
  if(c){
   c.classList.toggle("muted",!on);
-  c.classList.toggle("active",on&&previous.has(name));
-
   if(!on){
-   c.querySelector("small").textContent=tr("disabled");
-  }else{
-   c.querySelector("small").textContent=
-    previous.has(name)?tr("activeAlert"):tr("noAlert");
+   c.classList.remove("active");
+   c.querySelector("small").textContent="Отслеживание выключено";
   }
  }
-
- renderCurrentAlerts(getVisibleCurrent());
- renderMap(getVisibleCurrent());
- renderStatus(getVisibleCurrent());
 }
 
 names.forEach(name=>{
@@ -761,44 +388,38 @@ names.forEach(name=>{
  b.dataset.region=name;
  b.setAttribute("aria-pressed","true");
 
- const title=document.createElement("span");
- title.className="region-name";
- title.textContent=getRegionName(name);
+ const t=document.createElement("span");
+ t.textContent=name;
 
- const state=document.createElement("span");
- state.className="state";
- state.textContent=tr("on");
+ const s=document.createElement("span");
+ s.className="state";
+ s.textContent="ВКЛ";
 
- b.append(title,state);
+ b.append(t,s);
 
  b.addEventListener("click",()=>{
   enabled.set(name,!enabled.get(name));
-
-  if(!enabled.get(name)){
-   previous.delete(name);
-  }
-
   renderToggle(name);
+  if(!enabled.get(name))previous.delete(name);
  });
 
  settings.appendChild(b);
- toggleButtons.set(name,b);
 
  const c=document.createElement("div");
  c.className="region";
 
  const strong=document.createElement("strong");
- strong.textContent=getRegionName(name);
+ strong.textContent=name;
 
  const small=document.createElement("small");
- small.textContent=tr("noAlert");
+ small.textContent="Нет тревоги";
 
  c.append(strong,small);
  regions.appendChild(c);
  cards.set(name,c);
 });
 
-/* Все регионы */
+/* Включить или отключить все регионы */
 document.getElementById("allOn").onclick=()=>{
  names.forEach(n=>{
   enabled.set(n,true);
@@ -809,55 +430,28 @@ document.getElementById("allOn").onclick=()=>{
 document.getElementById("allOff").onclick=()=>{
  names.forEach(n=>{
   enabled.set(n,false);
-  previous.delete(n);
   renderToggle(n);
+  previous.delete(n);
  });
-
- statusBox.dataset.state="allDisabled";
- statusBox.textContent=tr("allDisabled");
- renderCurrentAlerts(new Set());
- renderMap(new Set());
 };
 
-/* Меню регионов закрыто при входе */
-let menusHidden=true;
+/* Скрытие меню регионов и городов */
+let menusHidden=false;
 
-const settingsPanel=document.getElementById("settingsPanel");
-const regionOverview=document.getElementById("regionOverview");
-const toggleMenusButton=document.getElementById("toggleMenus");
+document.getElementById("toggleMenus").onclick=()=>{
+ menusHidden=!menusHidden;
 
-function setMenusHidden(hidden){
- menusHidden=hidden;
+ document.getElementById("settingsPanel").classList.toggle("hidden",menusHidden);
+ document.getElementById("regionOverview").classList.toggle("hidden",menusHidden);
 
- settingsPanel.classList.toggle("hidden",hidden);
- regionOverview.classList.toggle("hidden",hidden);
-
- toggleMenusButton.textContent=hidden
-  ?tr("showMenus"):tr("hideMenus");
-
- toggleMenusButton.setAttribute("aria-expanded",String(!hidden));
-}
-
-toggleMenusButton.onclick=()=>{
- setMenusHidden(!menusHidden);
+ document.getElementById("toggleMenus").textContent=
+  menusHidden
+   ?"Показать меню городов и областей"
+   :"Скрыть меню городов и областей";
 };
-
-/* Статус */
-function renderStatus(current){
- const count=current.size;
- statusBox.dataset.state="normal";
-
- statusBox.textContent=count
-  ?tr("activeCount")+count+tr("activeSuffix")
-  :tr("noCurrent");
-}
 
 /* Получение данных с Worker */
 async function update(){
- if(requestInProgress||!running)return;
-
- requestInProgress=true;
-
  try{
   const r=await fetch(WORKER_URL+"?t="+Date.now(),{
    method:"GET",
@@ -868,15 +462,13 @@ async function update(){
 
   if(!r.ok)throw Error("HTTP "+r.status);
 
-  if(!(r.headers.get("content-type")||"").includes("application/json")){
-   throw Error(tr("serverError"));
-  }
+  if(!(r.headers.get("content-type")||"").includes("application/json"))
+   throw Error("Сервер вернул не JSON");
 
   const d=await r.json();
 
-  if(!Array.isArray(d.alerts)){
-   throw Error(tr("formatError"));
-  }
+  if(!Array.isArray(d.alerts))
+   throw Error("Неверный формат данных");
 
   const current=new Set(
    d.alerts
@@ -894,64 +486,43 @@ async function update(){
    c.classList.toggle("muted",!on);
 
    c.querySelector("small").textContent=
-    !on?tr("disabled"):
-    active?tr("activeAlert"):tr("noAlert");
+    !on
+     ?"Отслеживание выключено"
+     :active
+      ?"ВОЗДУШНАЯ ТРЕВОГА"
+      :"Нет тревоги";
   });
 
-  /*
-   * Первая успешная загрузка:
-   * действующие тревоги показываются на карте и в списке,
-   * но не озвучиваются и не попадают в журнал как новые.
-   */
-  if(!hasInitialSnapshot){
-   previous=new Set(current);
-   hasInitialSnapshot=true;
-  }else{
-   for(const n of current){
-    if(!previous.has(n)){
-     addLog("alert",n);
-
-     const message=makeSpeechMessage("alert",n);
-     speak(message);
-     notifyEvent(message);
-    }
+  for(const n of current){
+   if(!previous.has(n)){
+    addLog("ТРЕВОГА: "+n);
+    speak(makeSpeechMessage("alert",n));
    }
-
-   for(const n of previous){
-    if(!current.has(n)){
-     addLog("clear",n);
-
-     const message=makeSpeechMessage("clear",n);
-     speak(message);
-     notifyEvent(message);
-    }
-   }
-
-   previous=new Set(current);
   }
 
-  renderCurrentAlerts(getVisibleCurrent());
-  renderMap(getVisibleCurrent());
-  renderStatus(getVisibleCurrent());
+  for(const n of previous){
+   if(!current.has(n)){
+    addLog("ОТБОЙ: "+n);
+    speak(makeSpeechMessage("clear",n));
+   }
+  }
 
-  updated.textContent=tr("updated")+
-   new Date().toLocaleTimeString(
-    voiceLanguage==="en-US"?"en-US":
-    voiceLanguage==="ru-RU"?"ru-RU":"uk-UA"
-   );
+  previous=current;
 
-  connection.dataset.state="connected";
-  connection.textContent=tr("connected");
+  statusBox.textContent=current.size
+   ?"ТРЕВОГА В "+current.size+" ВКЛЮЧЁННЫХ РЕГИОНАХ"
+   :"В АКТИВНЫХ РЕГИОНАХ ТРЕВОГ НЕТ";
+
+  updated.textContent=
+   "Последнее обновление: "+new Date().toLocaleTimeString("ru-RU");
+
+  connection.textContent="Подключение работает";
   connection.style.color="#20d987";
 
  }catch(e){
-  connection.dataset.state="error";
-  connection.textContent=tr("error")+e.message;
+  connection.textContent="Ошибка подключения: "+e.message;
   connection.style.color="#ff7777";
-  statusBox.dataset.state="nodata";
-  statusBox.textContent=tr("noData");
- }finally{
-  requestInProgress=false;
+  statusBox.textContent="НЕТ АКТУАЛЬНЫХ ДАННЫХ";
  }
 }
 
@@ -960,73 +531,35 @@ document.getElementById("start").onclick=async()=>{
  if(running)return;
 
  running=true;
- connection.dataset.state="running";
- connection.textContent=tr("waiting");
-
- initializeMap();
- await requestNotificationPermission();
-
  await update();
 
  if(running){
-  clearInterval(timer);
-
-  timer=setInterval(()=>{
-   if(running&&!document.hidden){
-    update();
-   }
-  },30000);
+  timer=setInterval(update,30000);
+  speak(
+   voiceLanguage==="uk-UA"
+    ?"Моніторинг повітряних тривог увімкнено"
+    :voiceLanguage==="ru-RU"
+     ?"Мониторинг воздушных тревог включён"
+     :"Air raid monitoring is on"
+  );
  }
 };
 
 /* Остановка мониторинга */
 document.getElementById("stop").onclick=()=>{
  running=false;
-
  clearInterval(timer);
  timer=null;
-
  speechQueue=[];
 
- if("speechSynthesis" in window){
+ if("speechSynthesis" in window)
   speechSynthesis.cancel();
- }
 
  speaking=false;
-
- connection.dataset.state="stopped";
- connection.textContent=tr("stopped");
+ connection.textContent="Мониторинг остановлен";
  connection.style.color="#ffd166";
 };
-
-/*
- * При возвращении к странице проверяем данные сразу.
- * В скрытой вкладке интервалы могут ограничиваться браузером.
- */
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden&&running){
-  update();
-
-  if(map){
-   setTimeout(()=>map.invalidateSize(),250);
-  }
-});
-
-window.addEventListener("pageshow",()=>{
- if(running){
-  update();
-
-  if(map){
-   setTimeout(()=>map.invalidateSize(),250);
-  }
- }
-});
-
-/* Первоначальная настройка */
-setMenusHidden(true);
-applyLanguage();
-renderCurrentAlerts(new Set());
-
 </script>
+
 </body>
 </html>
