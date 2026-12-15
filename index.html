@@ -7,9 +7,7 @@
 <title>Повітряні тривоги України</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -26,8 +24,7 @@ body {
 
 h1 {
   text-align: center;
-  font-size: 25px;
-  margin-bottom: 8px;
+  font-size: 24px;
 }
 
 .subtitle {
@@ -86,13 +83,8 @@ button {
   font-weight: bold;
 }
 
-.status.active {
-  background: #166534;
-}
-
-.status.inactive {
-  background: #7f1d1d;
-}
+.status.active { background: #166534; }
+.status.inactive { background: #7f1d1d; }
 
 .section-title {
   font-size: 18px;
@@ -168,18 +160,18 @@ select {
   margin-bottom: 12px;
 }
 
-.hidden {
-  display: none;
+.hidden { display: none; }
+
+.voice-status {
+  font-size: 12px;
+  color: #aab6c4;
+  margin-top: 10px;
+  line-height: 1.5;
 }
 
 @media (max-width: 450px) {
-  body {
-    padding: 10px;
-  }
-
-  h1 {
-    font-size: 21px;
-  }
+  body { padding: 10px; }
+  h1 { font-size: 21px; }
 }
 </style>
 </head>
@@ -188,27 +180,51 @@ select {
 <div class="container">
 
 <h1 id="title">Повітряні тривоги України</h1>
+
 <div class="subtitle" id="subtitle">
 Моніторинг повітряних тривог у вибраних областях
 </div>
 
 <div class="panel">
-  <h3 class="section-title" id="languageTitle">Мова інтерфейсу та голосу</h3>
+  <h3 class="section-title" id="languageTitle">
+    Мова інтерфейсу та голосу
+  </h3>
 
   <select id="language">
     <option value="uk">Українська</option>
     <option value="ru">Русский</option>
     <option value="en">English</option>
   </select>
+
+  <div style="height:10px"></div>
+
+  <button class="secondary" id="testVoice" style="width:100%">
+    Перевірити голос
+  </button>
+
+  <div class="voice-status" id="voiceStatus">
+    Голосове сповіщення готове до перевірки.
+  </div>
 </div>
 
 <div class="panel">
-  <button class="start" id="startButton">Увімкнути моніторинг</button>
-  <div style="height:9px"></div>
-  <button class="stop" id="stopButton">Зупинити моніторинг</button>
+  <button class="start" id="startButton">
+    Увімкнути моніторинг
+  </button>
 
-  <div id="status" class="status inactive">Моніторинг зупинено</div>
-  <p class="small" id="lastUpdate">Останнє оновлення: —</p>
+  <div style="height:9px"></div>
+
+  <button class="stop" id="stopButton">
+    Зупинити моніторинг
+  </button>
+
+  <div id="status" class="status inactive">
+    Моніторинг зупинено
+  </div>
+
+  <p class="small" id="lastUpdate">
+    Останнє оновлення: —
+  </p>
 </div>
 
 <div class="panel">
@@ -217,36 +233,58 @@ select {
   </button>
 
   <div id="regionMenu" class="hidden">
-    <h3 class="section-title" id="regionsTitle">Вибір областей</h3>
+
+    <h3 class="section-title" id="regionsTitle">
+      Вибір областей
+    </h3>
 
     <div class="controls">
-      <button class="secondary" id="allOn">Увімкнути всі</button>
-      <button class="secondary" id="allOff">Вимкнути всі</button>
+      <button class="secondary" id="allOn">
+        Увімкнути всі
+      </button>
+
+      <button class="secondary" id="allOff">
+        Вимкнути всі
+      </button>
     </div>
 
     <div style="height:13px"></div>
+
     <div id="regions" class="region-grid"></div>
   </div>
 </div>
 
 <div class="panel">
-  <h3 class="section-title" id="currentTitle">Поточні тривоги</h3>
+  <h3 class="section-title" id="currentTitle">
+    Поточні тривоги
+  </h3>
+
   <div id="currentAlerts">
     <div class="no-alerts">Немає активних тривог</div>
   </div>
 </div>
 
 <div class="panel">
-  <h3 class="section-title" id="journalTitle">Журнал подій</h3>
-  <button class="secondary" id="clearLog">Очистити журнал</button>
+  <h3 class="section-title" id="journalTitle">
+    Журнал подій
+  </h3>
+
+  <button class="secondary" id="clearLog">
+    Очистити журнал
+  </button>
+
   <div style="height:10px"></div>
+
   <div id="journal">
     <div class="no-alerts">Журнал порожній</div>
   </div>
 </div>
 
 <div class="panel">
-  <h3 class="section-title" id="backgroundTitle">Робота у фоні</h3>
+  <h3 class="section-title" id="backgroundTitle">
+    Робота у фоні
+  </h3>
+
   <p class="small" id="backgroundText">
     Якщо згорнути сторінку, Android або браузер можуть обмежити її роботу.
     Для надійного фонового отримання сповіщень потрібна окрема Push-система.
@@ -256,6 +294,8 @@ select {
 </div>
 
 <script>
+"use strict";
+
 const WORKER_URL =
   "https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 
@@ -290,6 +330,11 @@ const TRANSLATIONS = {
     title: "Повітряні тривоги України",
     subtitle: "Моніторинг повітряних тривог у вибраних областях",
     languageTitle: "Мова інтерфейсу та голосу",
+    testVoice: "Перевірити голос",
+    voiceReady: "Голосове сповіщення готове до перевірки.",
+    voiceUnavailable: "Браузер не підтримує голосове озвучування.",
+    voiceError: "Не вдалося запустити голос. Перевірте налаштування Android.",
+    voicePlaying: "Відтворюється голосове повідомлення.",
     start: "Увімкнути моніторинг",
     stop: "Зупинити моніторинг",
     running: "Моніторинг працює",
@@ -308,10 +353,8 @@ const TRANSLATIONS = {
     end: "Відбій повітряної тривоги",
     lastUpdate: "Останнє оновлення",
     backgroundTitle: "Робота у фоні",
-    backgroundText: "Якщо згорнути сторінку, Android або браузер можуть обмежити її роботу. Для надійного фонового отримання сповіщень потрібна окрема Push-система.",
+    backgroundText: "Якщо згорнути сторінку, Android або браузер можуть обмежити її роботу. Для надійних фонових сповіщень потрібна окрема Push-система.",
     error: "Помилка отримання даних",
-    permission: "Дозволити сповіщення браузера?",
-    menu: "Області та налаштування",
     noRegions: "Немає вибраних областей"
   },
 
@@ -319,6 +362,11 @@ const TRANSLATIONS = {
     title: "Воздушные тревоги Украины",
     subtitle: "Мониторинг воздушных тревог в выбранных областях",
     languageTitle: "Язык интерфейса и голоса",
+    testVoice: "Проверить голос",
+    voiceReady: "Голосовое оповещение готово к проверке.",
+    voiceUnavailable: "Браузер не поддерживает голосовое озвучивание.",
+    voiceError: "Не удалось запустить голос. Проверьте настройки Android.",
+    voicePlaying: "Воспроизводится голосовое сообщение.",
     start: "Включить мониторинг",
     stop: "Остановить мониторинг",
     running: "Мониторинг работает",
@@ -339,8 +387,6 @@ const TRANSLATIONS = {
     backgroundTitle: "Работа в фоне",
     backgroundText: "При сворачивании страницы Android или браузер могут ограничить её работу. Для надёжных фоновых уведомлений нужна отдельная Push-система.",
     error: "Ошибка получения данных",
-    permission: "Разрешить уведомления браузера?",
-    menu: "Области и настройки",
     noRegions: "Нет выбранных областей"
   },
 
@@ -348,6 +394,11 @@ const TRANSLATIONS = {
     title: "Ukraine Air Alerts",
     subtitle: "Air raid monitoring in selected regions",
     languageTitle: "Interface and voice language",
+    testVoice: "Test voice",
+    voiceReady: "Voice notification is ready for testing.",
+    voiceUnavailable: "Your browser does not support speech synthesis.",
+    voiceError: "Voice could not start. Check Android settings.",
+    voicePlaying: "Playing voice notification.",
     start: "Start monitoring",
     stop: "Stop monitoring",
     running: "Monitoring is running",
@@ -366,16 +417,16 @@ const TRANSLATIONS = {
     end: "Air raid alert ended",
     lastUpdate: "Last update",
     backgroundTitle: "Background operation",
-    backgroundText: "When the page is minimized, Android or the browser may restrict its operation. Reliable background notifications require a separate Push system.",
+    backgroundText: "Android or the browser may restrict background operation. Reliable background notifications require a separate Push system.",
     error: "Error retrieving data",
-    permission: "Allow browser notifications?",
-    menu: "Regions and settings",
     noRegions: "No regions selected"
   }
 };
 
 let language =
   localStorage.getItem("alertVoiceLanguage") || "uk";
+
+if (!TRANSLATIONS[language]) language = "uk";
 
 let running = false;
 let timer = null;
@@ -385,10 +436,23 @@ let currentAlertsData = [];
 
 const selectedRegions = new Set(REGIONS);
 
+// Голосовая очередь
+let speechQueue = [];
+let isSpeaking = false;
+let speechSession = 0;
+
 const $ = id => document.getElementById(id);
 
 function t(key) {
   return TRANSLATIONS[language][key] || key;
+}
+
+function getVoiceLanguage() {
+  return {
+    uk: "uk-UA",
+    ru: "ru-RU",
+    en: "en-US"
+  }[language] || "uk-UA";
 }
 
 function applyLanguage() {
@@ -397,6 +461,7 @@ function applyLanguage() {
   $("title").textContent = t("title");
   $("subtitle").textContent = t("subtitle");
   $("languageTitle").textContent = t("languageTitle");
+  $("testVoice").textContent = t("testVoice");
   $("startButton").textContent = t("start");
   $("stopButton").textContent = t("stop");
   $("regionsTitle").textContent = t("regionsTitle");
@@ -415,6 +480,8 @@ function applyLanguage() {
 
   $("status").textContent =
     running ? t("running") : t("stopped");
+
+  $("voiceStatus").textContent = t("voiceReady");
 
   renderCurrentAlerts();
 }
@@ -477,47 +544,6 @@ function addLog(message) {
   }
 }
 
-function speak(message) {
-  if (!("speechSynthesis" in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(message);
-
-  const voiceLanguages = {
-    uk: "uk-UA",
-    ru: "ru-RU",
-    en: "en-US"
-  };
-
-  utterance.lang = voiceLanguages[language] || "uk-UA";
-  utterance.rate = 0.95;
-  utterance.pitch = 1;
-
-  window.speechSynthesis.speak(utterance);
-}
-
-function notify(message) {
-  if ("Notification" in window &&
-      Notification.permission === "granted") {
-    new Notification(t("title"), {
-      body: message
-    });
-  }
-}
-
-async function requestNotificationPermission() {
-  if (!("Notification" in window)) return;
-
-  if (Notification.permission === "default") {
-    try {
-      await Notification.requestPermission();
-    } catch (e) {
-      console.log("Notification permission unavailable", e);
-    }
-  }
-}
-
 function getRegion(alert) {
   return alert.location_title || alert.location_name || "";
 }
@@ -557,13 +583,153 @@ function renderCurrentAlerts() {
   visible.forEach(alert => {
     const item = document.createElement("div");
     item.className = "alert-item";
-    item.textContent = "🔴 " + getRegion(alert) +
-      " — " + t("alarm");
+    item.textContent =
+      "🔴 " + getRegion(alert) + " — " + t("alarm");
 
     container.appendChild(item);
   });
 }
 
+// Получение голоса
+function getBestVoice() {
+  if (!("speechSynthesis" in window)) return null;
+
+  const voices = window.speechSynthesis.getVoices();
+  const target = getVoiceLanguage().toLowerCase();
+  const prefix = target.split("-")[0];
+
+  return voices.find(v => v.lang.toLowerCase() === target) ||
+    voices.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+    null;
+}
+
+// Добавление фразы в очередь
+function speak(message) {
+  if (!("speechSynthesis" in window)) {
+    $("voiceStatus").textContent = t("voiceUnavailable");
+    return;
+  }
+
+  speechQueue.push(message);
+  processSpeechQueue();
+}
+
+// Последовательное озвучивание
+function processSpeechQueue() {
+  if (isSpeaking || speechQueue.length === 0) return;
+
+  if (!("speechSynthesis" in window)) return;
+
+  const message = speechQueue.shift();
+  const session = speechSession;
+
+  const utterance = new SpeechSynthesisUtterance(message);
+
+  utterance.lang = getVoiceLanguage();
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  const voice = getBestVoice();
+
+  if (voice) {
+    utterance.voice = voice;
+  }
+
+  isSpeaking = true;
+
+  $("voiceStatus").textContent = t("voicePlaying");
+
+  utterance.onend = () => {
+    if (session !== speechSession) return;
+
+    isSpeaking = false;
+    processSpeechQueue();
+
+    if (!isSpeaking && speechQueue.length === 0) {
+      $("voiceStatus").textContent = t("voiceReady");
+    }
+  };
+
+  utterance.onerror = event => {
+    console.error("Speech error:", event);
+
+    if (session !== speechSession) return;
+
+    isSpeaking = false;
+    processSpeechQueue();
+
+    if (!isSpeaking && speechQueue.length === 0) {
+      $("voiceStatus").textContent = t("voiceError");
+    }
+  };
+
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch (error) {
+    console.error(error);
+    isSpeaking = false;
+    $("voiceStatus").textContent = t("voiceError");
+    processSpeechQueue();
+  }
+}
+
+// Остановка очереди
+function stopSpeech() {
+  speechQueue = [];
+  speechSession++;
+  isSpeaking = false;
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+// Уведомления браузера
+function notify(message) {
+  if ("Notification" in window &&
+      Notification.permission === "granted") {
+    try {
+      new Notification(t("title"), {
+        body: message
+      });
+    } catch (error) {
+      console.log("Notification error:", error);
+    }
+  }
+}
+
+async function requestNotificationPermission() {
+  if (!("Notification" in window)) return;
+
+  if (Notification.permission === "default") {
+    try {
+      await Notification.requestPermission();
+    } catch (error) {
+      console.log(error);
+    }
+  }
+}
+
+// Проверка голоса по кнопке
+function testVoice() {
+  if (!("speechSynthesis" in window)) {
+    $("voiceStatus").textContent = t("voiceUnavailable");
+    return;
+  }
+
+  stopSpeech();
+
+  const messages = {
+    uk: "Увага! Перевірка голосового сповіщення. Система моніторингу працює.",
+    ru: "Внимание! Проверка голосового оповещения. Система мониторинга работает.",
+    en: "Attention! Voice notification test. The monitoring system is working."
+  };
+
+  speak(messages[language]);
+}
+
+// Обновление данных с Worker
 async function update() {
   if (!running) return;
 
@@ -579,7 +745,7 @@ async function update() {
 
     const data = await response.json();
 
-    let alerts = Array.isArray(data)
+    const alerts = Array.isArray(data)
       ? data
       : data.alerts;
 
@@ -597,6 +763,7 @@ async function update() {
     );
 
     if (!initialSnapshotLoaded) {
+      // Первый запуск: только показать действующие тревоги
       previousAlerts = newSet;
       currentAlertsData = activeAlerts;
       initialSnapshotLoaded = true;
@@ -612,7 +779,8 @@ async function update() {
         if (!previousAlerts.has(key) &&
             selectedRegions.has(region)) {
 
-          const message = region + " — " + t("alarm");
+          const message =
+            region + " — " + t("alarm");
 
           addLog(message);
           speak(message);
@@ -620,13 +788,14 @@ async function update() {
         }
       }
 
-      // Отбои тревог
+      // Отбои
       for (const oldKey of previousAlerts) {
         if (!newSet.has(oldKey)) {
           const region = oldKey.split("|")[0];
 
           if (selectedRegions.has(region)) {
-            const message = region + " — " + t("end");
+            const message =
+              region + " — " + t("end");
 
             addLog(message);
             speak(message);
@@ -646,14 +815,14 @@ async function update() {
       new Date().toLocaleTimeString();
 
   } catch (error) {
-    console.error(error);
+    console.error("Update error:", error);
 
     $("lastUpdate").textContent =
       t("error") + ": " + error.message;
   }
 }
 
-function startMonitoring() {
+async function startMonitoring() {
   if (running) return;
 
   running = true;
@@ -663,7 +832,9 @@ function startMonitoring() {
   $("status").textContent = t("running");
   $("status").className = "status active";
 
-  requestNotificationPermission();
+  await requestNotificationPermission();
+
+  if (!running) return;
 
   update();
 
@@ -680,25 +851,27 @@ function stopMonitoring() {
     timer = null;
   }
 
+  stopSpeech();
+
   $("status").textContent = t("stopped");
   $("status").className = "status inactive";
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
 }
 
+// Кнопки
 $("startButton").addEventListener("click", startMonitoring);
 $("stopButton").addEventListener("click", stopMonitoring);
+$("testVoice").addEventListener("click", testVoice);
 
 $("allOn").addEventListener("click", () => {
   REGIONS.forEach(region => selectedRegions.add(region));
+
   renderRegions();
   renderCurrentAlerts();
 });
 
 $("allOff").addEventListener("click", () => {
   selectedRegions.clear();
+
   renderRegions();
   renderCurrentAlerts();
 });
@@ -724,8 +897,24 @@ $("language").addEventListener("change", event => {
 
   localStorage.setItem("alertVoiceLanguage", language);
 
+  stopSpeech();
   applyLanguage();
 });
+
+// Загружаем список доступных голосов
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+
+  window.speechSynthesis.addEventListener(
+    "voiceschanged",
+    () => {
+      console.log(
+        "Доступные голоса:",
+        window.speechSynthesis.getVoices()
+      );
+    }
+  );
+}
 
 renderRegions();
 applyLanguage();
