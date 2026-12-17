@@ -196,7 +196,6 @@ footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-ali
 
 <footer id="tFooter">Допоміжний сервіс. Не замінює офіційні оповіщення.</footer>
 
-<!-- Всплывающее окно при загрузке -->
 <div class="modal-backdrop hidden" id="startupModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -513,8 +512,18 @@ function addLog(text, type = "") {
  $("log").prepend(row);
 }
 
+function cancelSpeech() {
+ if (!("speechSynthesis" in window)) return;
+ try { speechSynthesis.cancel(); } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+ if (document.hidden) cancelSpeech();
+});
+
 function speak(text) {
  if (!("speechSynthesis" in window)) return;
+ if (document.hidden) return;
  try {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -580,7 +589,6 @@ async function sendNotify(title, body, tag = "alert") {
  } catch (e) {}
 }
 
-/* Всплывающее окно тревог (только выбранные регионы) */
 function openModal() {
  $("startupModal").classList.remove("hidden");
 }
@@ -890,7 +898,7 @@ $("stop").onclick = () => {
  running = false;
  clearInterval(timer);
  timer = null;
- if ("speechSynthesis" in window) speechSynthesis.cancel();
+ cancelSpeech();
  connState = "stopped";
  setConnectionView();
  render();
