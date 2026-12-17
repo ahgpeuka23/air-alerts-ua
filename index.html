@@ -42,8 +42,24 @@ header{
  border-bottom:1px solid var(--border);
  backdrop-filter:blur(12px)
 }
+.top-bar-controls{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;
+ margin-bottom:14px
+}
+.lang-territory-badge{
+ display:inline-flex;align-items:center;gap:7px;
+ padding:8px 14px;border-radius:999px;
+ background:linear-gradient(135deg,rgba(46,74,122,.92),rgba(29,48,82,.92));
+ border:1px solid rgba(114,169,255,.45);
+ color:#eef5ff;font-size:12px;font-weight:700;letter-spacing:.01em;
+ box-shadow:0 6px 18px rgba(0,0,0,.32)
+}
+.lang-territory-badge:hover{
+ border-color:#8cbaff;
+ background:linear-gradient(135deg,rgba(57,91,148,.96),rgba(35,58,98,.96))
+}
 .top-langs{
- display:inline-flex;justify-content:center;gap:8px;margin-bottom:14px;
+ display:inline-flex;justify-content:center;gap:8px;
  padding:5px;border-radius:999px;
  background:rgba(9,16,30,.65);border:1px solid var(--border)
 }
@@ -263,6 +279,26 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 .hidden{display:none!important}
 footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-align:center;font-size:11px}
 
+/* Модалка выбора языка и территории */
+.picker-langs{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px
+}
+.picker-lang-btn{
+ padding:10px 8px;border-radius:11px;
+ background:rgba(28,43,72,.85);border:1px solid var(--border);
+ font-size:13px;font-weight:700
+}
+.picker-lang-btn.selected{
+ background:linear-gradient(135deg,#189c68,#106e49);
+ border-color:#52dca6
+}
+.picker-bulk{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px
+}
+.picker-list{
+ display:grid;gap:6px;max-height:46vh;overflow:auto;padding-right:2px
+}
+
 /* Всплывающие окна */
 .modal-backdrop{
  position:fixed;inset:0;z-index:2000;
@@ -295,16 +331,20 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 @media(max-width:600px){
  .pop-grid{grid-template-columns:1fr}
  #modalRegionsGrid{grid-template-columns:1fr 1fr}
+ .picker-langs{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
 <header>
- <div class="top-langs" role="group" aria-label="Language">
-  <button type="button" class="flag-btn" data-lang="uk-UA" title="Українська" aria-label="Українська">🇺🇦</button>
-  <button type="button" class="flag-btn" data-lang="en-US" title="English" aria-label="English">🇬🇧</button>
-  <button type="button" class="flag-btn" data-lang="ru-RU" title="Русский" aria-label="Русский">🇷🇺</button>
+ <div class="top-bar-controls">
+  <button type="button" class="lang-territory-badge" id="openLangTerritoryBtn">🌐 выберите язык и территорию</button>
+  <div class="top-langs" role="group" aria-label="Language">
+   <button type="button" class="flag-btn" data-lang="uk-UA" title="Українська" aria-label="Українська">🇺🇦</button>
+   <button type="button" class="flag-btn" data-lang="en-US" title="English" aria-label="English">🇬🇧</button>
+   <button type="button" class="flag-btn" data-lang="ru-RU" title="Русский" aria-label="Русский">🇷🇺</button>
+  </div>
  </div>
  <h1 id="tTitle">ПОВІТРЯНА ТРИВОГА УКРАЇНИ</h1>
  <p id="tSubtitle">Моніторинг тривог та сповіщення</p>
@@ -403,6 +443,31 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 </main>
 
 <footer id="tFooter">Допоміжний сервіс. Не замінює офіційні оповіщення.</footer>
+
+<!-- Окно быстрого выбора языка и территории -->
+<div class="modal-backdrop hidden" id="langTerritoryModal" role="dialog" aria-modal="true" aria-labelledby="langTerritoryModalTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="langTerritoryModalTitle">Выберите язык и территорию</h3>
+   <button type="button" class="close-x" id="closeLangTerritoryModalBtn" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="modal-body">
+   <div class="picker-langs">
+    <button type="button" class="picker-lang-btn" data-picker-lang="uk-UA">🇺🇦 Українська</button>
+    <button type="button" class="picker-lang-btn" data-picker-lang="en-US">🇬🇧 English</button>
+    <button type="button" class="picker-lang-btn" data-picker-lang="ru-RU">🇷🇺 Русский</button>
+   </div>
+   <div class="picker-bulk">
+    <button type="button" id="pickerAllOn">✓ All On</button>
+    <button type="button" id="pickerAllOff">✕ All Off</button>
+   </div>
+   <div class="picker-list" id="pickerRegionsList"></div>
+  </div>
+  <div class="modal-foot modal-foot-end">
+   <button type="button" class="ok-btn" id="okLangTerritoryModalBtn">Готово</button>
+  </div>
+ </div>
+</div>
 
 <!-- Контекстное меню выбора регионов с кнопками On / Off -->
 <div class="context-menu hidden" id="regionContextMenu" role="menu" aria-label="Regions context menu">
@@ -536,6 +601,8 @@ const I18N = {
   pageTitle: "Повітряна тривога України",
   title: "ПОВІТРЯНА ТРИВОГА УКРАЇНИ",
   subtitle: "Моніторинг тривог та сповіщення",
+  langTerritoryBtn: "🌐 выберите язык и территорию",
+  langTerritoryTitle: "Выберите язык и территорию",
   connWait: "Очікування",
   connOnline: "Онлайн",
   connErr: "Помилка мережі",
@@ -607,6 +674,8 @@ const I18N = {
   pageTitle: "Air Raid Alerts Ukraine",
   title: "AIR RAID ALERTS UKRAINE",
   subtitle: "Regional alert monitoring and notifications",
+  langTerritoryBtn: "🌐 выберите язык и территорию",
+  langTerritoryTitle: "Выберите язык и территорию",
   connWait: "Waiting",
   connOnline: "Online",
   connErr: "Network error",
@@ -678,6 +747,8 @@ const I18N = {
   pageTitle: "Воздушная тревога Украины",
   title: "ВОЗДУШНАЯ ТРЕВОГА УКРАИНЫ",
   subtitle: "Мониторинг тревог и уведомления",
+  langTerritoryBtn: "🌐 выберите язык и территорию",
+  langTerritoryTitle: "Выберите язык и территорию",
   connWait: "Ожидание",
   connOnline: "Онлайн",
   connErr: "Ошибка сети",
@@ -775,9 +846,20 @@ let running = false;
 let firstLoad = true;
 let timer = null;
 let swReg = null;
+let lastVoiceDiag = "";
 
 function saveRegions() {
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabled])); } catch (e) {}
+}
+
+function setLanguage(lang, shouldSpeak = false) {
+ if (!I18N[lang]) return;
+ voiceLang = lang;
+ try { localStorage.setItem(LANG_KEY, voiceLang); } catch (e) {}
+ document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
+ document.querySelectorAll(".picker-lang-btn").forEach(b => b.classList.toggle("selected", b.dataset.pickerLang === voiceLang));
+ applyTranslations();
+ if (shouldSpeak) speak(tr().langSelectedVoice, voiceLang);
 }
 
 function getRegionLabel(name) {
@@ -822,10 +904,37 @@ function pickVoiceForLang(targetLang, voices) {
  const norm = targetLang.toLowerCase().replace("_", "-");
  const prefix = norm.split("-")[0];
  const exact = voices.find(v => v.lang && v.lang.toLowerCase().replace("_", "-") === norm);
- if (exact) return { voice: exact, lang: exact.lang };
+ if (exact) return { voice: exact, lang: exact.lang, fallback: false };
  const samePrefix = voices.find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(prefix + "-"));
- if (samePrefix) return { voice: samePrefix, lang: samePrefix.lang };
+ if (samePrefix) return { voice: samePrefix, lang: samePrefix.lang, fallback: false };
  return null;
+}
+
+function resolveSpeechTarget(requestedLang, voices) {
+ const direct = pickVoiceForLang(requestedLang, voices);
+ if (direct) return direct;
+
+ if (requestedLang.toLowerCase().startsWith("uk")) {
+  const ruFallback = pickVoiceForLang("ru-RU", voices);
+  if (ruFallback) return { ...ruFallback, fallback: true };
+  const enFallback = pickVoiceForLang("en-US", voices);
+  if (enFallback) return { ...enFallback, fallback: true };
+ }
+
+ return { voice: null, lang: requestedLang, fallback: false };
+}
+
+function updateVoiceDiag(requestedLang, resolved) {
+ if (resolved.voice) {
+  lastVoiceDiag = resolved.fallback
+   ? `Голос uk-UA відсутній у системі, використано: ${resolved.voice.name} (${resolved.voice.lang})`
+   : `Голос: ${resolved.voice.name} (${resolved.voice.lang})`;
+ } else {
+  lastVoiceDiag = `Голос для ${requestedLang} у списку браузера не знайдено`;
+ }
+ if (!$("voiceModal").classList.contains("hidden")) {
+  refreshNotifyStatus();
+ }
 }
 
 function speak(text, langOverride = null) {
@@ -834,41 +943,38 @@ function speak(text, langOverride = null) {
   speechSynthesis.cancel();
   const requestedLang = langOverride || voiceLang;
   const voices = speechSynthesis.getVoices() || [];
-  let chosen = pickVoiceForLang(requestedLang, voices);
-
-  // Если запрошен украинский, но в системе нет украинского голоса —
-  // не даём движку подменить его на польский, переключаем на русский/английский
-  if (!chosen && requestedLang.toLowerCase().startsWith("uk")) {
-   chosen = pickVoiceForLang("ru-RU", voices) || pickVoiceForLang("en-US", voices);
-  }
+  const resolved = resolveSpeechTarget(requestedLang, voices);
+  updateVoiceDiag(requestedLang, resolved);
 
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = chosen ? chosen.lang : requestedLang;
+  u.lang = resolved.lang;
   u.rate = 0.95;
-  if (chosen && chosen.voice) u.voice = chosen.voice;
+  if (resolved.voice) u.voice = resolved.voice;
   speechSynthesis.speak(u);
  } catch (e) {}
 }
 
 if ("speechSynthesis" in window && typeof speechSynthesis.addEventListener === "function") {
  speechSynthesis.addEventListener("voiceschanged", () => {
-  speechSynthesis.getVoices();
+  const voices = speechSynthesis.getVoices() || [];
+  const resolved = resolveSpeechTarget(voiceLang, voices);
+  updateVoiceDiag(voiceLang, resolved);
  });
 }
 
 function refreshNotifyStatus() {
  const t = tr();
+ let base = "";
  if (!("Notification" in window)) {
-  $("notifyStatus").textContent = t.notifyUnsupported;
-  return;
- }
- if (Notification.permission === "granted") {
-  $("notifyStatus").textContent = swReg ? t.notifySwOk : t.notifyBrowserOk;
+  base = t.notifyUnsupported;
+ } else if (Notification.permission === "granted") {
+  base = swReg ? t.notifySwOk : t.notifyBrowserOk;
  } else if (Notification.permission === "denied") {
-  $("notifyStatus").textContent = t.notifyDenied;
+  base = t.notifyDenied;
  } else {
-  $("notifyStatus").textContent = t.notifyPrompt;
+  base = t.notifyPrompt;
  }
+ $("notifyStatus").textContent = lastVoiceDiag ? `${base} • ${lastVoiceDiag}` : base;
 }
 
 async function setupNotifications() {
@@ -1006,6 +1112,16 @@ async function loadInitialModalSnapshot() {
  }
 }
 
+$("openLangTerritoryBtn").onclick = () => {
+ $("langTerritoryModalTitle").textContent = tr().langTerritoryTitle;
+ $("okLangTerritoryModalBtn").textContent = tr().done;
+ render();
+ showBackdrop("langTerritoryModal");
+};
+$("closeLangTerritoryModalBtn").onclick = () => hideBackdrop("langTerritoryModal");
+$("okLangTerritoryModalBtn").onclick = () => hideBackdrop("langTerritoryModal");
+$("langTerritoryModal").onclick = e => { if (e.target === $("langTerritoryModal")) hideBackdrop("langTerritoryModal"); };
+
 $("openSettingsMenu").onclick = e => {
  e.stopPropagation();
  openContextMenu({ anchor: $("openSettingsMenu") });
@@ -1060,6 +1176,7 @@ $("logModal").onclick = e => { if (e.target === $("logModal")) hideBackdrop("log
 document.addEventListener("keydown", e => {
  if (e.key === "Escape") {
   closeContextMenu();
+  hideBackdrop("langTerritoryModal");
   hideBackdrop("alertsModal");
   hideBackdrop("allRegionsModal");
   hideBackdrop("voiceModal");
@@ -1096,6 +1213,9 @@ function applyTranslations() {
  const t = tr();
  document.documentElement.lang = voiceLang.split("-")[0];
  document.title = t.pageTitle;
+ $("openLangTerritoryBtn").textContent = t.langTerritoryBtn;
+ $("langTerritoryModalTitle").textContent = t.langTerritoryTitle;
+ $("okLangTerritoryModalBtn").textContent = t.done;
  $("tTitle").textContent = t.title;
  $("tSubtitle").textContent = t.subtitle;
  $("tControl").textContent = t.control;
@@ -1113,6 +1233,8 @@ function applyTranslations() {
  $("ctxMenuTitle").textContent = t.ctxTitle;
  $("allOn").textContent = t.allOn;
  $("allOff").textContent = t.allOff;
+ $("pickerAllOn").textContent = t.allOn;
+ $("pickerAllOff").textContent = t.allOff;
  $("allRegionsModalTitle").textContent = t.allRegions;
  $("okAllRegionsModalBtn").textContent = t.modalClose;
  $("voiceModalTitle").textContent = t.voiceNotify;
@@ -1139,6 +1261,17 @@ function render() {
   const on = enabled.has(r);
   const isAlert = on && activeNow.has(r);
   const tm = timing.get(r);
+
+  const pickerRow = $("pickerRegionsList").querySelector(`[data-pick-r="${CSS.escape(r)}"]`);
+  if (pickerRow) {
+   pickerRow.querySelector(".ctx-reg-name").textContent = getRegionLabel(r);
+   const pOn = pickerRow.querySelector(".on-btn");
+   const pOff = pickerRow.querySelector(".off-btn");
+   pOn.textContent = t.onBtn;
+   pOff.textContent = t.offBtn;
+   pOn.classList.toggle("active", on);
+   pOff.classList.toggle("active", !on);
+  }
 
   const ctxRow = $("ctxRegionsList").querySelector(`[data-ctx-r="${CSS.escape(r)}"]`);
   if (ctxRow) {
@@ -1197,6 +1330,40 @@ function render() {
 }
 
 REGIONS.forEach(r => {
+ const pickRow = document.createElement("div");
+ pickRow.className = "ctx-item";
+ pickRow.dataset.pickR = r;
+
+ const pickName = document.createElement("span");
+ pickName.className = "ctx-reg-name";
+
+ const pickGroup = document.createElement("div");
+ pickGroup.className = "ctx-sw-group";
+
+ const pOn = document.createElement("button");
+ pOn.type = "button";
+ pOn.className = "ctx-sw on-btn";
+ pOn.onclick = e => {
+  e.stopPropagation();
+  enabled.add(r);
+  saveRegions();
+  render();
+ };
+
+ const pOff = document.createElement("button");
+ pOff.type = "button";
+ pOff.className = "ctx-sw off-btn";
+ pOff.onclick = e => {
+  e.stopPropagation();
+  enabled.delete(r);
+  saveRegions();
+  render();
+ };
+
+ pickGroup.append(pOn, pOff);
+ pickRow.append(pickName, pickGroup);
+ $("pickerRegionsList").append(pickRow);
+
  const ctxRow = document.createElement("div");
  ctxRow.className = "ctx-item";
  ctxRow.dataset.ctxR = r;
@@ -1255,18 +1422,18 @@ $("uaMap").querySelectorAll("[data-r]").forEach(shape => {
 });
 
 document.querySelectorAll(".flag-btn").forEach(btn => {
- btn.onclick = () => {
-  voiceLang = btn.dataset.lang;
-  try { localStorage.setItem(LANG_KEY, voiceLang); } catch (e) {}
-  document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
-  applyTranslations();
-  speak(tr().langSelectedVoice, voiceLang);
- };
+ btn.onclick = () => setLanguage(btn.dataset.lang, true);
+});
+document.querySelectorAll(".picker-lang-btn").forEach(btn => {
+ btn.onclick = () => setLanguage(btn.dataset.pickerLang, true);
 });
 document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
+document.querySelectorAll(".picker-lang-btn").forEach(b => b.classList.toggle("selected", b.dataset.pickerLang === voiceLang));
 
 $("allOn").onclick = e => { e.stopPropagation(); enabled = new Set(REGIONS); saveRegions(); render(); };
 $("allOff").onclick = e => { e.stopPropagation(); enabled.clear(); saveRegions(); render(); };
+$("pickerAllOn").onclick = () => { enabled = new Set(REGIONS); saveRegions(); render(); };
+$("pickerAllOff").onclick = () => { enabled.clear(); saveRegions(); render(); };
 $("clearLog").onclick = () => { $("log").innerHTML = `<div class="empty">${tr().logCleared}</div>`; };
 $("testVoice").onclick = () => speak(tr().voiceTest);
 $("notifyBtn").onclick = setupNotifications;
