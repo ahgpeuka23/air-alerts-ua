@@ -84,6 +84,12 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 .small-note{margin:10px 0 0}
 #statusPanel{text-align:center;padding:24px 16px;position:relative;overflow:hidden}
 #status{font-size:clamp(18px,3.8vw,24px);font-weight:800;letter-spacing:.01em}
+#lastAlertBanner{
+ margin-top:10px;display:inline-block;
+ padding:6px 14px;border-radius:999px;
+ background:rgba(255,77,94,.16);border:1px solid rgba(255,114,128,.35);
+ color:#ff9aa4;font-size:13px;font-weight:700
+}
 #updated{font-size:12px;color:var(--muted);margin-top:8px}
 .status-normal{
  border-color:rgba(25,195,125,.38);
@@ -133,6 +139,17 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 #allOn{background:linear-gradient(135deg,#1c8562,#136147)}
 #allOff{background:linear-gradient(135deg,#4f5e75,#3b4759)}
 #clearLog{background:#344663;padding:9px 14px;font-size:12px}
+
+/* Стартовый блок времени последней тревоги внутри окна */
+.last-alert-hero{
+ padding:14px 16px;border-radius:14px;
+ background:linear-gradient(135deg,rgba(116,35,49,.45),rgba(24,38,65,.85));
+ border:1px solid rgba(255,114,128,.35);
+ text-align:center
+}
+.last-alert-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.last-alert-time{font-size:22px;font-weight:800;color:#ff8c96}
+.last-alert-region{font-size:12px;color:#dce6f7;margin-top:4px}
 
 /* Контекстное меню выбора регионов */
 .context-menu{
@@ -312,8 +329,9 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 </header>
 
 <main>
- <section class="panel status-stopped" id="statusPanel">
-  <div id="status">МОНІТОРИНГ ЗУПИНЕНО</div>
+ <section class="panel status-normal" id="statusPanel">
+  <div id="status">МОНІТОРИНГ АКТИВНИЙ</div>
+  <div id="lastAlertBanner">Остання тривога: —</div>
   <div id="updated">Останнє оновлення: —</div>
  </section>
 
@@ -417,7 +435,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  <div class="ctx-list" id="ctxRegionsList"></div>
 </div>
 
-<!-- Всплывающее окно актуальных тревог -->
+<!-- Всплывающее окно актуальных тревог и времени последней тревоги -->
 <div class="modal-backdrop hidden" id="alertsModal" role="dialog" aria-modal="true" aria-labelledby="alertsModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -543,6 +561,9 @@ const I18N = {
   statusStopped: "МОНІТОРИНГ ЗУПИНЕНО",
   statusAlert: n => `ТРИВОГА У РЕГІОНАХ: ${n}`,
   statusNormal: "У ВИБРАНИХ РЕГІОНАХ ТРИВОГ НЕМАЄ",
+  lastAlertBanner: (t, reg) => t ? `Остання тривога: ${t}${reg ? ` (${reg})` : ""}` : "Остання тривога: даних поки немає",
+  lastAlertHeroTitle: "Час останньої тривоги",
+  lastAlertNone: "Немає зафіксованих тривог",
   updated: t => `Останнє оновлення: ${t}`,
   control: "Керування",
   start: "▶ Старт",
@@ -582,15 +603,11 @@ const I18N = {
   log: "Журнал",
   clearLog: "Очистити",
   logCleared: "Журнал порожній",
-  startLog: "Моніторинг увімкнено, усе працює.",
-  voiceStart: "Моніторинг увімкнено, усе працює.",
   langSelectedVoice: "Язык выбран",
-  notifStartTitle: "Моніторинг запущено",
-  notifStartBody: "Моніторинг увімкнено, усе працює.",
   testSent: "Надіслано тестове сповіщення",
   testNotifyTitle: "Тест сповіщення",
   footer: "Допоміжний сервіс. Не замінює офіційні оповіщення.",
-  modalTitle: "Актуальні тривоги (вибрані регіони)",
+  modalTitle: "Остання тривога та актуальні тривоги",
   modalClose: "Закрити",
   modalLoading: "Завантаження даних...",
   modalEmpty: "У вибраних регіонах зараз немає активних тривог",
@@ -614,6 +631,9 @@ const I18N = {
   statusStopped: "MONITORING STOPPED",
   statusAlert: n => `ACTIVE ALERTS IN REGIONS: ${n}`,
   statusNormal: "NO ALERTS IN SELECTED REGIONS",
+  lastAlertBanner: (t, reg) => t ? `Last alert: ${t}${reg ? ` (${reg})` : ""}` : "Last alert: no timestamp yet",
+  lastAlertHeroTitle: "Last alert time",
+  lastAlertNone: "No alert recorded yet",
   updated: t => `Last updated: ${t}`,
   control: "Controls",
   start: "▶ Start",
@@ -653,15 +673,11 @@ const I18N = {
   log: "Event log",
   clearLog: "Clear",
   logCleared: "Log is empty",
-  startLog: "Monitoring started, everything is working.",
-  voiceStart: "Monitoring started, everything is working.",
   langSelectedVoice: "Язык выбран",
-  notifStartTitle: "Monitoring Started",
-  notifStartBody: "Monitoring started, everything is working.",
   testSent: "Test notification sent",
   testNotifyTitle: "Notification test",
   footer: "Helper service. Does not replace official alerts or authorities.",
-  modalTitle: "Current alerts (selected regions)",
+  modalTitle: "Last alert time & current alerts",
   modalClose: "Close",
   modalLoading: "Loading data...",
   modalEmpty: "No active alerts in selected regions right now",
@@ -685,6 +701,9 @@ const I18N = {
   statusStopped: "МОНИТОРИНГ ОСТАНОВЛЕН",
   statusAlert: n => `ТРЕВОГА В РЕГИОНАХ: ${n}`,
   statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ",
+  lastAlertBanner: (t, reg) => t ? `Последняя тревога: ${t}${reg ? ` (${reg})` : ""}` : "Последняя тревога: данных пока нет",
+  lastAlertHeroTitle: "Время последней тревоги",
+  lastAlertNone: "Нет зафиксированных тревог",
   updated: t => `Последнее обновление: ${t}`,
   control: "Управление",
   start: "▶ Старт",
@@ -724,15 +743,11 @@ const I18N = {
   log: "Журнал",
   clearLog: "Очистить",
   logCleared: "Журнал пуст",
-  startLog: "Мониторинг включён, всё работает.",
-  voiceStart: "Мониторинг включён, всё работает.",
   langSelectedVoice: "Язык выбран",
-  notifStartTitle: "Мониторинг запущен",
-  notifStartBody: "Мониторинг включён, всё работает.",
   testSent: "Отправлено тестовое уведомление",
   testNotifyTitle: "Тест уведомления",
   footer: "Вспомогательный сервис. Не заменяет официальные оповещения.",
-  modalTitle: "Актуальные тревоги (выбранные регионы)",
+  modalTitle: "Последняя тревога и актуальные тревоги",
   modalClose: "Закрыть",
   modalLoading: "Загрузка данных...",
   modalEmpty: "В выбранных регионах сейчас нет активных тревог",
@@ -768,6 +783,7 @@ let focusedRegion = null;
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
+let lastAlertInfo = { time: null, region: null };
 let lastModalError = "";
 let lastUpdateMs = null;
 let connState = "wait";
@@ -797,6 +813,13 @@ function getMapLabel(name) {
 
 function fmtTime(ms) {
  return ms ? new Date(ms).toLocaleTimeString(voiceLang) : "—";
+}
+
+function recordLastAlert(regionName, ms) {
+ if (!ms || Number.isNaN(ms)) return;
+ if (!lastAlertInfo.time || ms >= lastAlertInfo.time) {
+  lastAlertInfo = { time: ms, region: regionName || null };
+ }
 }
 
 function addLog(text, type = "") {
@@ -929,6 +952,21 @@ function renderAlertsModal() {
  const body = $("alertsModalBody");
  body.innerHTML = "";
 
+ const hero = document.createElement("div");
+ hero.className = "last-alert-hero";
+ const heroTitle = document.createElement("div");
+ heroTitle.className = "last-alert-label";
+ heroTitle.textContent = t.lastAlertHeroTitle;
+ const heroTime = document.createElement("div");
+ heroTime.className = "last-alert-time";
+ heroTime.textContent = lastAlertInfo.time ? fmtTime(lastAlertInfo.time) : t.lastAlertNone;
+ const heroReg = document.createElement("div");
+ heroReg.className = "last-alert-region";
+ heroReg.textContent = lastAlertInfo.region ? getRegionLabel(lastAlertInfo.region) : "";
+ hero.append(heroTitle, heroTime);
+ if (lastAlertInfo.region) hero.append(heroReg);
+ body.append(hero);
+
  if (lastModalError) {
   const err = document.createElement("div");
   err.className = "empty";
@@ -956,33 +994,60 @@ function renderAlertsModal() {
  });
 }
 
-async function loadInitialModalSnapshot() {
+async function fetchAlertsSnapshot(openModalAfter = false) {
  const t = tr();
  lastModalError = "";
- $("alertsModalTitle").textContent = t.modalTitle;
- $("okAlertsModalBtn").textContent = t.modalClose;
- $("alertsModalBody").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
- showBackdrop("alertsModal");
+ if (openModalAfter) {
+  $("alertsModalTitle").textContent = t.modalTitle;
+  $("okAlertsModalBtn").textContent = t.modalClose;
+  $("alertsModalBody").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
+  showBackdrop("alertsModal");
+ }
 
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
   const parsed = [];
   const seen = new Set();
+  const nextActive = new Set();
+  const now = Date.now();
+
   for (const a of (data.alerts || [])) {
    if (!a || a.alert_type !== "air_raid") continue;
    const r = String(a.location_title || "").trim();
    if (!REGIONS.includes(r) || seen.has(r)) continue;
    seen.add(r);
+   nextActive.add(r);
    const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
-   const ms = rawTime ? (Number.isFinite(Number(rawTime)) ? (Number(rawTime) < 1e12 ? Number(rawTime) * 1000 : Number(rawTime)) : Date.parse(rawTime)) : null;
-   parsed.push({ name: r, startedAt: ms && !Number.isNaN(ms) ? ms : null });
+   const ms = rawTime
+    ? (Number.isFinite(Number(rawTime))
+       ? (Number(rawTime) < 1e12 ? Number(rawTime) * 1000 : Number(rawTime))
+       : Date.parse(rawTime))
+    : now;
+   const validMs = ms && !Number.isNaN(ms) ? ms : now;
+   timing.get(r).start = validMs;
+   if (enabled.has(r)) recordLastAlert(r, validMs);
+   parsed.push({ name: r, startedAt: validMs });
   }
+
+  if (!lastAlertInfo.time && parsed.length) {
+   recordLastAlert(parsed[0].name, parsed[0].startedAt || now);
+  }
+
   allApiActive = parsed;
-  renderAlertsModal();
+  activeNow = nextActive;
+  prevActive = new Set(nextActive);
+  firstLoad = false;
+  lastUpdateMs = now;
+  connState = "online";
+  $("updated").textContent = t.updated(fmtTime(lastUpdateMs));
+  setConnectionView();
+  render();
  } catch (e) {
   lastModalError = tr().modalError;
-  renderAlertsModal();
+  connState = "error";
+  setConnectionView();
+  render();
  }
 }
 
@@ -1160,6 +1225,11 @@ function render() {
 
  updateMapInfo();
 
+ $("lastAlertBanner").textContent = t.lastAlertBanner(
+  lastAlertInfo.time ? fmtTime(lastAlertInfo.time) : null,
+  lastAlertInfo.region ? getRegionLabel(lastAlertInfo.region) : null
+ );
+
  const panel = $("statusPanel");
  panel.className = "panel ";
  if (!running) {
@@ -1276,13 +1346,18 @@ async function poll() {
   allApiActive = [...next].map(r => ({ name: r, startedAt: timing.get(r).start || now }));
 
   if (firstLoad) {
-   next.forEach(r => { timing.get(r).start = now; });
+   next.forEach(r => {
+    const startMs = timing.get(r).start || now;
+    timing.get(r).start = startMs;
+    if (enabled.has(r)) recordLastAlert(r, startMs);
+   });
    firstLoad = false;
   } else {
    next.forEach(r => {
     if (!prevActive.has(r)) {
      timing.get(r).start = now;
      if (enabled.has(r)) {
+      recordLastAlert(r, now);
       const regLabel = getRegionLabel(r);
       addLog(`${t.alertPrefix}: ${regLabel} (${fmtTime(now)})`, "alert");
       speak(t.voiceAlert(regLabel));
@@ -1315,21 +1390,25 @@ async function poll() {
  }
 }
 
-$("start").onclick = async () => {
- if (running) return;
- const t = tr();
- running = true;
- firstLoad = true;
- prevActive.clear();
- addLog(t.startLog);
- speak(t.voiceStart);
- const ok = await setupNotifications();
- if (ok) {
-  await sendNotify(t.notifStartTitle, t.notifStartBody, "start-status");
+function startMonitoring(showModal = false) {
+ if (!running) {
+  running = true;
+  firstLoad = true;
+  prevActive.clear();
+  if (timer) clearInterval(timer);
+  timer = setInterval(poll, 30000);
  }
- poll();
- timer = setInterval(poll, 30000);
  render();
+ if (showModal) {
+  fetchAlertsSnapshot(true);
+ } else {
+  poll();
+ }
+}
+
+$("start").onclick = async () => {
+ startMonitoring(false);
+ await setupNotifications();
 };
 
 $("stop").onclick = () => {
@@ -1343,7 +1422,7 @@ $("stop").onclick = () => {
 };
 
 applyTranslations();
-loadInitialModalSnapshot();
+startMonitoring(true);
 </script>
 </body>
 </html>
