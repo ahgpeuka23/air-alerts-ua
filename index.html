@@ -343,7 +343,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
   </div>
   <div class="map-wrap">
    <svg id="uaMap" viewBox="0 0 760 460" role="img" aria-label="Ukraine regions map">
-    <!-- Запад -->
     <polygon class="map-region calm" data-r="Волинська область" points="116,48 188,38 206,96 158,124 108,104"/>
     <polygon class="map-region calm" data-r="Львівська область" points="108,104 158,124 176,182 132,222 80,190 84,136"/>
     <polygon class="map-region calm" data-r="Рівненська область" points="188,38 254,50 262,116 206,96"/>
@@ -353,7 +352,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
     <polygon class="map-region calm" data-r="Чернівецька область" points="164,258 204,224 232,252 198,276"/>
     <polygon class="map-region calm" data-r="Хмельницька область" points="206,96 262,116 258,196 222,166"/>
 
-    <!-- Север и центр -->
     <polygon class="map-region calm" data-r="Житомирська область" points="254,50 332,46 336,124 262,116"/>
     <polygon class="map-region calm" data-r="Київська область" points="332,46 404,58 400,142 336,124"/>
     <polygon class="map-region calm" data-r="Чернігівська область" points="404,58 492,42 486,126 400,142"/>
@@ -363,7 +361,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
     <polygon class="map-region calm" data-r="Кіровоградська область" points="330,212 362,206 436,188 456,258 358,262"/>
     <polygon class="map-region calm" data-r="Полтавська область" points="400,142 486,126 528,178 480,220 436,188"/>
 
-    <!-- Восток и юг -->
     <polygon class="map-region calm" data-r="Харківська область" points="562,144 648,138 660,216 584,230 528,178"/>
     <polygon class="map-region calm" data-r="Дніпропетровська область" points="436,188 480,220 528,178 584,230 558,288 456,258"/>
     <polygon class="map-region calm" data-r="Запорізька область" points="456,258 558,288 586,342 486,340 460,300"/>
@@ -372,7 +369,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
     <polygon class="map-region calm" data-r="Херсонська область" points="420,338 460,300 486,340 532,364 422,374 372,360"/>
     <circle class="map-region calm" data-r="м. Київ" cx="366" cy="96" r="14"/>
 
-    <!-- Подписи регионов -->
     <text class="map-label" data-lbl="Волинська область" x="157" y="82"></text>
     <text class="map-label" data-lbl="Львівська область" x="128" y="164"></text>
     <text class="map-label" data-lbl="Рівненська область" x="223" y="78"></text>
@@ -401,7 +397,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    </svg>
   </div>
   <div class="map-info-bar">
-   <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область на карті або відкрийте контекстне меню регіонів.</span>
+   <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область або відкрийте контекстне меню регіонів.</span>
   </div>
  </section>
 </main>
@@ -588,6 +584,7 @@ const I18N = {
   logCleared: "Журнал порожній",
   startLog: "Моніторинг увімкнено, усе працює.",
   voiceStart: "Моніторинг увімкнено, усе працює.",
+  langSelectedVoice: "Язык выбран",
   notifStartTitle: "Моніторинг запущено",
   notifStartBody: "Моніторинг увімкнено, усе працює.",
   testSent: "Надіслано тестове сповіщення",
@@ -658,6 +655,7 @@ const I18N = {
   logCleared: "Log is empty",
   startLog: "Monitoring started, everything is working.",
   voiceStart: "Monitoring started, everything is working.",
+  langSelectedVoice: "Язык выбран",
   notifStartTitle: "Monitoring Started",
   notifStartBody: "Monitoring started, everything is working.",
   testSent: "Test notification sent",
@@ -728,6 +726,7 @@ const I18N = {
   logCleared: "Журнал пуст",
   startLog: "Мониторинг включён, всё работает.",
   voiceStart: "Мониторинг включён, всё работает.",
+  langSelectedVoice: "Язык выбран",
   notifStartTitle: "Мониторинг запущен",
   notifStartBody: "Мониторинг включён, всё работает.",
   testSent: "Отправлено тестовое уведомление",
@@ -819,17 +818,18 @@ document.addEventListener("visibilitychange", () => {
  if (document.hidden) cancelSpeech();
 });
 
-function speak(text) {
+function speak(text, langOverride = null) {
  if (!("speechSynthesis" in window) || document.hidden) return;
  try {
   speechSynthesis.cancel();
+  const targetLang = langOverride || voiceLang;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = voiceLang;
+  u.lang = targetLang;
   u.rate = 0.95;
   const voices = speechSynthesis.getVoices();
-  const prefix = voiceLang.split("-")[0];
+  const prefix = targetLang.split("-")[0];
   const voice =
-   voices.find(v => v.lang.toLowerCase() === voiceLang.toLowerCase()) ||
+   voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
    voices.find(v => v.lang.toLowerCase().startsWith(prefix));
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
@@ -1240,6 +1240,7 @@ document.querySelectorAll(".flag-btn").forEach(btn => {
   try { localStorage.setItem(LANG_KEY, voiceLang); } catch (e) {}
   document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
   applyTranslations();
+  speak(tr().langSelectedVoice, voiceLang);
  };
 });
 document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
