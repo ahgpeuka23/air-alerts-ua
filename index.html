@@ -818,22 +818,42 @@ document.addEventListener("visibilitychange", () => {
  if (document.hidden) cancelSpeech();
 });
 
+function pickVoiceForLang(targetLang, voices) {
+ const norm = targetLang.toLowerCase().replace("_", "-");
+ const prefix = norm.split("-")[0];
+ const exact = voices.find(v => v.lang && v.lang.toLowerCase().replace("_", "-") === norm);
+ if (exact) return { voice: exact, lang: exact.lang };
+ const samePrefix = voices.find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(prefix + "-"));
+ if (samePrefix) return { voice: samePrefix, lang: samePrefix.lang };
+ return null;
+}
+
 function speak(text, langOverride = null) {
  if (!("speechSynthesis" in window) || document.hidden) return;
  try {
   speechSynthesis.cancel();
-  const targetLang = langOverride || voiceLang;
+  const requestedLang = langOverride || voiceLang;
+  const voices = speechSynthesis.getVoices() || [];
+  let chosen = pickVoiceForLang(requestedLang, voices);
+
+  // Если запрошен украинский, но в системе нет украинского голоса —
+  // не даём движку подменить его на польский, переключаем на русский/английский
+  if (!chosen && requestedLang.toLowerCase().startsWith("uk")) {
+   chosen = pickVoiceForLang("ru-RU", voices) || pickVoiceForLang("en-US", voices);
+  }
+
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = targetLang;
+  u.lang = chosen ? chosen.lang : requestedLang;
   u.rate = 0.95;
-  const voices = speechSynthesis.getVoices();
-  const prefix = targetLang.split("-")[0];
-  const voice =
-   voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
-   voices.find(v => v.lang.toLowerCase().startsWith(prefix));
-  if (voice) u.voice = voice;
+  if (chosen && chosen.voice) u.voice = chosen.voice;
   speechSynthesis.speak(u);
  } catch (e) {}
+}
+
+if ("speechSynthesis" in window && typeof speechSynthesis.addEventListener === "function") {
+ speechSynthesis.addEventListener("voiceschanged", () => {
+  speechSynthesis.getVoices();
+ });
 }
 
 function refreshNotifyStatus() {
