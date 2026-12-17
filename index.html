@@ -47,8 +47,10 @@ h2{font-size:17px;margin:0 0 12px}
 .status-normal #status{color:#56d6a0}
 .status-alert #status{color:#ff6875}
 .status-stopped #status{color:#ffd166}
-.status-error #status{color:#ff7777}
 .actions,.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.lang-btn{background:#2a3b55;padding:11px 8px;font-size:12px;border:1px solid transparent}
+.lang-btn.selected{background:#145c47;border-color:#42c995}
 .full{grid-column:1/-1}
 #start{background:linear-gradient(135deg,#1dbd7d,#118657)}
 #stop{background:linear-gradient(135deg,#ed5963,#bd3544)}
@@ -115,9 +117,14 @@ footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-ali
  </section>
 
  <section class="panel">
-  <h2>Голос и уведомления</h2>
+  <h2>Язык, голос и уведомления</h2>
+  <div class="lang-row">
+   <button type="button" class="lang-btn" data-lang="uk-UA">🇺🇦 Українська</button>
+   <button type="button" class="lang-btn" data-lang="ru-RU">Русский</button>
+   <button type="button" class="lang-btn" data-lang="en-US">🇬🇧 English</button>
+  </div>
   <div class="row">
-   <button id="testVoice">🔊 Голос</button>
+   <button id="testVoice">🔊 Проверить голос</button>
    <button id="notifyBtn">🔔 Включить уведомления</button>
    <button id="testNotifyBtn" class="full">📨 Тест уведомления</button>
   </div>
@@ -163,6 +170,7 @@ footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-ali
 
 const WORKER_URL = "https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 const STORAGE_KEY = "simpleAlertRegions";
+const LANG_KEY = "alertVoiceLanguage";
 
 const REGIONS = [
  "Вінницька область","Волинська область","Дніпропетровська область",
@@ -175,7 +183,40 @@ const REGIONS = [
  "Чернігівська область","м. Київ"
 ];
 
+const REGION_NAMES = {
+ "Вінницька область":{ru:"Винницкая область",en:"Vinnytsia region"},
+ "Волинська область":{ru:"Волынская область",en:"Volyn region"},
+ "Дніпропетровська область":{ru:"Днепропетровская область",en:"Dnipropetrovsk region"},
+ "Житомирська область":{ru:"Житомирская область",en:"Zhytomyr region"},
+ "Закарпатська область":{ru:"Закарпатская область",en:"Zakarpattia region"},
+ "Запорізька область":{ru:"Запорожская область",en:"Zaporizhzhia region"},
+ "Івано-Франківська область":{ru:"Ивано-Франковская область",en:"Ivano-Frankivsk region"},
+ "Київська область":{ru:"Киевская область",en:"Kyiv region"},
+ "Кіровоградська область":{ru:"Кировоградская область",en:"Kirovohrad region"},
+ "Львівська область":{ru:"Львовская область",en:"Lviv region"},
+ "Миколаївська область":{ru:"Николаевская область",en:"Mykolaiv region"},
+ "Одеська область":{ru:"Одесская область",en:"Odesa region"},
+ "Полтавська область":{ru:"Полтавская область",en:"Poltava region"},
+ "Рівненська область":{ru:"Ровненская область",en:"Rivne region"},
+ "Сумська область":{ru:"Сумская область",en:"Sumy region"},
+ "Тернопільська область":{ru:"Тернопольская область",en:"Ternopil region"},
+ "Харківська область":{ru:"Харьковская область",en:"Kharkiv region"},
+ "Херсонська область":{ru:"Херсонская область",en:"Kherson region"},
+ "Хмельницька область":{ru:"Хмельницкая область",en:"Khmelnytskyi region"},
+ "Черкаська область":{ru:"Черкасская область",en:"Cherkasy region"},
+ "Чернівецька область":{ru:"Черновицкая область",en:"Chernivtsi region"},
+ "Чернігівська область":{ru:"Черниговская область",en:"Chernihiv region"},
+ "м. Київ":{ru:"город Киев",en:"Kyiv"}
+};
+
+const VALID_LANGS = ["uk-UA", "ru-RU", "en-US"];
 const $ = id => document.getElementById(id);
+
+let voiceLang = "uk-UA";
+try {
+ const savedLang = localStorage.getItem(LANG_KEY);
+ if (VALID_LANGS.includes(savedLang)) voiceLang = savedLang;
+} catch (e) {}
 
 let enabled = new Set(REGIONS);
 try {
@@ -196,6 +237,51 @@ function saveRegions() {
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabled])); } catch (e) {}
 }
 
+function getRegionLabel(name) {
+ if (voiceLang === "uk-UA") return name;
+ const item = REGION_NAMES[name];
+ if (!item) return name;
+ return voiceLang === "ru-RU" ? item.ru : item.en;
+}
+
+function makeAlertText(type, regionName) {
+ const r = getRegionLabel(regionName);
+ if (voiceLang === "uk-UA") {
+  return type === "alert"
+   ? `Увага! Повітряна тривога. ${r}`
+   : `Відбій повітряної тривоги. ${r}`;
+ }
+ if (voiceLang === "en-US") {
+  return type === "alert"
+   ? `Warning! Air raid alert. ${r}`
+   : `Air raid alert is over. ${r}`;
+ }
+ return type === "alert"
+  ? `Внимание! Воздушная тревога. ${r}`
+  : `Отбой воздушной тревоги. ${r}`;
+}
+
+function makeTestVoiceText() {
+ if (voiceLang === "uk-UA") return "Увага! Перевірка голосового сповіщення.";
+ if (voiceLang === "en-US") return "Attention! Voice notification test.";
+ return "Внимание! Проверка голосового оповещения.";
+}
+
+function updateLangButtons() {
+ document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.classList.toggle("selected", btn.dataset.lang === voiceLang);
+ });
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+ btn.onclick = () => {
+  voiceLang = btn.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, voiceLang); } catch (e) {}
+  updateLangButtons();
+ };
+});
+updateLangButtons();
+
 function fmtTime(ms) {
  return ms ? new Date(ms).toLocaleTimeString("ru-RU") : "—";
 }
@@ -215,8 +301,14 @@ function speak(text) {
  try {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "uk-UA";
+  u.lang = voiceLang;
   u.rate = 0.95;
+  const voices = speechSynthesis.getVoices();
+  const prefix = voiceLang.split("-")[0];
+  const voice =
+   voices.find(v => v.lang.toLowerCase() === voiceLang.toLowerCase()) ||
+   voices.find(v => v.lang.toLowerCase().startsWith(prefix));
+  if (voice) u.voice = voice;
   speechSynthesis.speak(u);
  } catch (e) {}
 }
@@ -331,12 +423,12 @@ $("toggleSettings").onclick = () => {
 $("allOn").onclick = () => { enabled = new Set(REGIONS); saveRegions(); render(); };
 $("allOff").onclick = () => { enabled.clear(); saveRegions(); render(); };
 $("clearLog").onclick = () => { $("log").innerHTML = `<div class="empty">Журнал пуст</div>`; };
-$("testVoice").onclick = () => speak("Увага! Перевірка голосового сповіщення.");
+$("testVoice").onclick = () => speak(makeTestVoiceText());
 $("notifyBtn").onclick = setupNotifications;
 $("testNotifyBtn").onclick = async () => {
  const ok = await setupNotifications();
  if (ok) {
-  await sendNotify("Тест уведомления", "Уведомления работают!", "test");
+  await sendNotify("Тест уведомления", makeTestVoiceText(), "test");
   addLog("Отправлено тестовое уведомление");
  }
 };
@@ -362,9 +454,14 @@ async function poll() {
     if (!prevActive.has(r)) {
      timing.get(r).start = now;
      if (enabled.has(r)) {
-      addLog(`ТРЕВОГА: ${r} (${fmtTime(now)})`, "alert");
-      speak(`Увага! Повітряна тривога. ${r}`);
-      sendNotify("Воздушная тревога", `${r} • начало ${fmtTime(now)}`, "on-" + r);
+      const msg = makeAlertText("alert", r);
+      addLog(`${msg} (${fmtTime(now)})`, "alert");
+      speak(msg);
+      sendNotify(
+       voiceLang === "uk-UA" ? "Повітряна тривога" : voiceLang === "en-US" ? "Air Raid Alert" : "Воздушная тревога",
+       `${getRegionLabel(r)} • ${fmtTime(now)}`,
+       "on-" + r
+      );
      }
     }
    });
@@ -372,9 +469,14 @@ async function poll() {
     if (!next.has(r)) {
      timing.get(r).end = now;
      if (enabled.has(r)) {
-      addLog(`ОТБОЙ: ${r} (${fmtTime(now)})`, "clear");
-      speak(`Відбій повітряної тривоги. ${r}`);
-      sendNotify("Отбой тревоги", `${r} • конец ${fmtTime(now)}`, "off-" + r);
+      const msg = makeAlertText("clear", r);
+      addLog(`${msg} (${fmtTime(now)})`, "clear");
+      speak(msg);
+      sendNotify(
+       voiceLang === "uk-UA" ? "Відбій тривоги" : voiceLang === "en-US" ? "Alert Over" : "Отбой тревоги",
+       `${getRegionLabel(r)} • ${fmtTime(now)}`,
+       "off-" + r
+      );
      }
     }
    });
