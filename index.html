@@ -1316,20 +1316,20 @@ async function poll() {
 }
 
 $("start").onclick = async () => {
- if (running) return;
  const t = tr();
+ speak(t.voiceStart, voiceLang);
+ if (running) return;
  running = true;
  firstLoad = true;
  prevActive.clear();
  addLog(t.startLog);
- speak(t.voiceStart);
+ poll();
+ timer = setInterval(poll, 30000);
+ render();
  const ok = await setupNotifications();
  if (ok) {
   await sendNotify(t.notifStartTitle, t.notifStartBody, "start-status");
  }
- poll();
- timer = setInterval(poll, 30000);
- render();
 };
 
 $("stop").onclick = () => {
