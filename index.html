@@ -3,129 +3,283 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#070d19">
 <title>Повітряна тривога України</title>
 <style>
 :root{
- --bg:#0b1220;--panel:#151f32;--border:#2b3a54;--text:#f4f7fc;
- --muted:#9eacc2;--green:#19b879;--red:#e34b59;--blue:#3988e8;
+ --bg:#070d19;
+ --bg-2:#0d172a;
+ --panel:rgba(19,30,51,.84);
+ --panel-solid:#121d33;
+ --border:rgba(128,158,205,.18);
+ --border-strong:rgba(148,178,225,.32);
+ --text:#f5f8fd;
+ --muted:#9aabc4;
+ --green:#19c37d;
+ --green-soft:rgba(25,195,125,.16);
+ --red:#ff4d5e;
+ --red-soft:rgba(255,77,94,.2);
+ --amber:#ffcf5c;
+ --blue:#3b8ef3;
+ --shadow:0 16px 40px rgba(0,0,0,.42);
 }
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;
- background:radial-gradient(ellipse at top,#1a2d49 0%,var(--bg) 58%);
- color:var(--text);font-family:Arial,sans-serif
+ background:
+  radial-gradient(circle at 50% -10%,rgba(59,142,243,.22),transparent 52%),
+  radial-gradient(circle at 85% 12%,rgba(255,77,94,.10),transparent 42%),
+  linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 65%);
+ color:var(--text);
+ font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+ -webkit-tap-highlight-color:transparent
 }
 button{
- border:0;border-radius:11px;padding:12px 15px;color:#fff;
- font:inherit;font-weight:700;cursor:pointer
+ border:0;border-radius:12px;padding:12px 16px;color:#fff;
+ font:inherit;font-weight:700;cursor:pointer;
+ transition:transform .12s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease
 }
 button:active{transform:scale(.98)}
 header{
- padding:22px 15px;text-align:center;
- background:linear-gradient(135deg,#192c47,#111b2d);
- border-bottom:1px solid var(--border)
+ position:relative;padding:22px 16px 24px;text-align:center;
+ background:linear-gradient(180deg,rgba(24,39,68,.92),rgba(12,20,36,.88));
+ border-bottom:1px solid var(--border);
+ backdrop-filter:blur(12px)
 }
-h1{font-size:clamp(19px,4vw,28px);margin:0}
+.top-langs{
+ display:inline-flex;justify-content:center;gap:8px;margin-bottom:14px;
+ padding:5px;border-radius:999px;
+ background:rgba(9,16,30,.65);border:1px solid var(--border)
+}
+.flag-btn{
+ padding:7px 13px;border-radius:999px;background:transparent;
+ border:1px solid transparent;font-size:16px;line-height:1
+}
+.flag-btn.selected{
+ background:linear-gradient(135deg,#189c68,#106e49);
+ border-color:#52dca6;
+ box-shadow:0 4px 14px rgba(25,195,125,.35)
+}
+h1{
+ font-size:clamp(20px,4.2vw,30px);margin:0;letter-spacing:.02em;
+ text-shadow:0 2px 18px rgba(0,0,0,.45)
+}
 header p{font-size:13px;color:var(--muted);margin:8px 0 0}
 #connection{
- display:inline-flex;align-items:center;gap:8px;margin-top:12px;
- padding:7px 13px;border-radius:30px;background:#26334a;color:#ffd166;font-size:12px
+ display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+ padding:7px 14px;border-radius:999px;
+ background:rgba(28,42,68,.85);border:1px solid var(--border);
+ color:var(--amber);font-size:12px;font-weight:600
 }
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-main{max-width:1050px;margin:auto;padding:16px}
+.dot{
+ width:8px;height:8px;border-radius:50%;background:currentColor;
+ box-shadow:0 0 10px currentColor
+}
+main{max-width:1080px;margin:auto;padding:18px 16px}
 .panel{
- padding:16px;margin-bottom:14px;border:1px solid var(--border);
- border-radius:16px;background:linear-gradient(145deg,var(--panel),#121c2e)
+ padding:18px;margin-bottom:16px;
+ border:1px solid var(--border);border-radius:18px;
+ background:linear-gradient(160deg,var(--panel),rgba(13,22,40,.92));
+ box-shadow:var(--shadow);
+ backdrop-filter:blur(10px)
 }
-h2{font-size:17px;margin:0 0 12px}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 .hint,.small-note{color:var(--muted);font-size:12px;line-height:1.5}
 .small-note{margin:10px 0 0}
-#statusPanel{text-align:center;padding:20px 15px}
-#status{font-size:clamp(17px,3.5vw,22px);font-weight:800}
+#statusPanel{
+ text-align:center;padding:24px 16px;
+ border-width:1px;position:relative;overflow:hidden
+}
+#status{font-size:clamp(18px,3.8vw,24px);font-weight:800;letter-spacing:.01em}
 #updated{font-size:12px;color:var(--muted);margin-top:8px}
-.status-normal #status{color:#56d6a0}
-.status-alert #status{color:#ff6875}
-.status-stopped #status{color:#ffd166}
-.status-error #status{color:#ff7777}
+.status-normal{
+ border-color:rgba(25,195,125,.38);
+ background:radial-gradient(circle at 50% 0%,rgba(25,195,125,.14),rgba(14,24,43,.92) 72%)
+}
+.status-normal #status{color:#63e6ae}
+.status-alert{
+ border-color:rgba(255,77,94,.52);
+ background:radial-gradient(circle at 50% 0%,rgba(255,77,94,.22),rgba(38,17,27,.92) 72%);
+ animation:pulseAlert 2.4s ease-in-out infinite
+}
+.status-alert #status{color:#ff7b88}
+.status-stopped{
+ border-color:rgba(255,207,92,.32);
+ background:radial-gradient(circle at 50% 0%,rgba(255,207,92,.12),rgba(16,25,44,.92) 72%)
+}
+.status-stopped #status{color:var(--amber)}
+.status-error{
+ border-color:rgba(255,119,119,.4);
+ background:radial-gradient(circle at 50% 0%,rgba(255,119,119,.16),rgba(28,16,24,.92) 72%)
+}
+.status-error #status{color:#ff8686}
+@keyframes pulseAlert{
+ 0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.42),0 0 0 0 rgba(255,77,94,.22)}
+ 50%{box-shadow:0 16px 40px rgba(0,0,0,.42),0 0 28px rgba(255,77,94,.2)}
+}
 .actions,.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lang-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.lang-btn{background:#2a3b55;padding:11px 8px;font-size:12px;border:1px solid transparent}
-.lang-btn.selected{background:#145c47;border-color:#42c995}
-.full{grid-column:1/-1}
-#start{background:linear-gradient(135deg,#1dbd7d,#118657)}
-#stop{background:linear-gradient(135deg,#ed5963,#bd3544)}
-#toggleSettings,#openModalBtn{background:#34445e}
-#testVoice{background:#334b70}
-#notifyBtn{background:#34445e}
-#testNotifyBtn{background:#2a556e}
-#allOn{background:#176d50}
-#allOff{background:#4b586d}
-#clearLog{background:#34445e;padding:8px 12px;font-size:12px}
-#settings,#regions{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:12px
+.pop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+#start{
+ background:linear-gradient(135deg,#20c984,#118b5b);
+ box-shadow:0 8px 20px rgba(25,195,125,.26)
+}
+#stop{
+ background:linear-gradient(135deg,#f25c6b,#be3343);
+ box-shadow:0 8px 20px rgba(242,92,107,.24)
+}
+#openSettingsModal,#openModalBtn,#openLogModalBtn,#openVoiceModalBtn{
+ background:linear-gradient(135deg,#2e4263,#21314b);
+ border:1px solid var(--border)
+}
+#openSettingsModal:hover,#openModalBtn:hover,#openLogModalBtn:hover,#openVoiceModalBtn:hover{
+ border-color:var(--border-strong)
+}
+#testVoice{background:linear-gradient(135deg,#3a5b8c,#294269)}
+#notifyBtn{background:linear-gradient(135deg,#354b6e,#253652)}
+#testNotifyBtn{background:linear-gradient(135deg,#2d6685,#204c63);grid-column:1/-1}
+#allOn{background:linear-gradient(135deg,#1c8562,#136147)}
+#allOff{background:linear-gradient(135deg,#4f5e75,#3b4759)}
+#clearLog{background:#344663;padding:9px 14px;font-size:12px}
+
+/* Интерактивная карта регионов */
+.map-head{
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+ margin-bottom:12px
+}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+.swatch-alert{background:#ff4d5e;box-shadow:0 0 8px rgba(255,77,94,.6)}
+.swatch-calm{background:#19c37d}
+.swatch-muted{background:#3b4b66}
+.map-wrap{
+ border:1px solid var(--border);border-radius:14px;
+ background:radial-gradient(circle at 50% 45%,rgba(59,142,243,.10),rgba(8,14,27,.85));
+ padding:12px;overflow:hidden
+}
+#uaMap{
+ width:100%;height:auto;max-height:360px;display:block;margin:auto
+}
+.map-region{
+ cursor:pointer;
+ transition:fill .2s ease,stroke .2s ease,opacity .2s ease,filter .2s ease
+}
+.map-region.calm{
+ fill:rgba(25,195,125,.26);stroke:#39d494;stroke-width:1.6
+}
+.map-region.calm:hover{fill:rgba(25,195,125,.42)}
+.map-region.alert{
+ fill:rgba(255,77,94,.46);stroke:#ff7c89;stroke-width:2;
+ filter:drop-shadow(0 0 8px rgba(255,77,94,.45))
+}
+.map-region.alert:hover{fill:rgba(255,77,94,.62)}
+.map-region.muted{
+ fill:rgba(72,90,120,.2);stroke:#52678a;stroke-width:1.3;opacity:.55
+}
+.map-region.selected-focus{stroke:#ffffff;stroke-width:2.4}
+.map-info-bar{
+ margin-top:10px;padding:10px 12px;border-radius:11px;
+ background:rgba(16,26,46,.82);border:1px solid var(--border);
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+ font-size:12px
+}
+.map-info-btn{
+ padding:6px 11px;border-radius:8px;font-size:11px;
+ background:#2b4163;border:1px solid var(--border-strong)
+}
+
+#settingsGrid,#regions{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px;margin-top:12px
 }
 .reg-btn{
  display:flex;justify-content:space-between;align-items:center;gap:8px;
- padding:11px;background:#344158;text-align:left;font-size:12px
+ padding:11px 12px;background:#2a3a54;border:1px solid transparent;text-align:left;font-size:12px
 }
-.reg-btn.on{background:#145c47}
+.reg-btn.on{background:rgba(25,195,125,.2);border-color:rgba(66,201,149,.45)}
 .region{
- padding:12px;border:1px solid #30405a;border-left:4px solid #35bb83;
- border-radius:12px;background:#202d43
+ padding:13px;border:1px solid var(--border);border-left:4px solid var(--green);
+ border-radius:13px;background:rgba(24,36,60,.82);
+ cursor:pointer;transition:transform .14s ease,border-color .18s ease,background .18s ease
 }
-.region.active{background:#512833;border-color:#93414b;border-left-color:#f05260}
-.region.muted{opacity:.5}
+.region:hover{transform:translateY(-1px);border-color:var(--border-strong)}
+.region.active{
+ background:linear-gradient(145deg,rgba(104,34,47,.72),rgba(64,20,31,.86));
+ border-color:rgba(255,107,122,.5);border-left-color:var(--red)
+}
+.region.muted{opacity:.48;border-left-color:#5b6e8e}
 .region strong{display:block;font-size:13px}
-.region small,.region span{display:block;margin-top:5px;font-size:11px;color:#aab8cc}
-.region.active small,.region.active span{color:#ff9ca4}
+.region small,.region span{display:block;margin-top:5px;font-size:11px;color:#aebdd4}
+.region.active small,.region.active span{color:#ffabb3}
 #currentAlerts{display:grid;gap:8px}
-.alert-item{padding:11px 12px;border-radius:11px;background:#512833;border:1px solid #93414b;font-size:13px;font-weight:700}
-.empty{padding:14px;border-radius:10px;background:#202d43;color:var(--muted);text-align:center;font-size:13px}
-#log{max-height:260px;overflow:auto}
-.log-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #2b3a50;font-size:13px}
+.alert-item{
+ padding:12px 14px;border-radius:12px;
+ background:linear-gradient(135deg,rgba(116,35,49,.78),rgba(74,21,33,.88));
+ border:1px solid rgba(255,114,128,.45);
+ font-size:13px;font-weight:700
+}
+.empty{
+ padding:15px;border-radius:12px;
+ background:rgba(22,34,56,.72);border:1px dashed var(--border);
+ color:var(--muted);text-align:center;font-size:13px
+}
+#log{max-height:52vh;overflow:auto}
+.log-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(128,158,205,.14);font-size:13px}
 .log-row:last-child{border-bottom:0}
 .log-time{color:var(--muted);font-size:11px;white-space:nowrap}
 .log-alert{color:#ff7b86}
 .log-clear{color:#6dd8a9}
 .panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge-num{
+ padding:3px 10px;border-radius:999px;
+ background:rgba(59,142,243,.18);border:1px solid rgba(59,142,243,.35);
+ color:#cfe3ff;font-size:12px;font-weight:700
+}
 .hidden{display:none!important}
-footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-align:center;font-size:11px}
+footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-align:center;font-size:11px}
 
-/* Всплывающее окно при загрузке */
+/* Всплывающие окна */
 .modal-backdrop{
  position:fixed;inset:0;z-index:2000;
  display:flex;align-items:center;justify-content:center;
- padding:16px;background:rgba(4,8,16,.78)
+ padding:16px;background:rgba(3,7,15,.8);backdrop-filter:blur(6px)
 }
 .modal-backdrop.hidden{display:none!important}
 .modal-box{
- width:min(560px,100%);max-height:84vh;display:flex;flex-direction:column;
- border:1px solid #3c5072;border-radius:16px;
- background:linear-gradient(155deg,#18243b,#101929);
- box-shadow:0 18px 45px rgba(0,0,0,.55);overflow:hidden
+ width:min(580px,100%);max-height:86vh;display:flex;flex-direction:column;
+ border:1px solid var(--border-strong);border-radius:18px;
+ background:linear-gradient(155deg,#192742,#0f182b);
+ box-shadow:0 22px 55px rgba(0,0,0,.65);overflow:hidden
 }
 .modal-head{
  display:flex;justify-content:space-between;align-items:center;gap:12px;
- padding:15px 16px;border-bottom:1px solid #2b3a54
+ padding:15px 18px;border-bottom:1px solid var(--border)
 }
 .modal-head h3{margin:0;font-size:16px}
-#closeModalBtn{
- padding:7px 11px;border-radius:9px;background:#35465e;font-size:14px;line-height:1
+.close-x{
+ padding:7px 11px;border-radius:9px;background:#324563;font-size:14px;line-height:1
 }
-.modal-body{padding:15px 16px;overflow:auto;display:grid;gap:8px}
+.modal-body{padding:16px 18px;overflow:auto;display:grid;gap:9px}
 .modal-foot{
- display:flex;justify-content:flex-end;gap:10px;
- padding:12px 16px;border-top:1px solid #2b3a54;background:#0e1624
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:12px 18px;border-top:1px solid var(--border);background:rgba(9,15,28,.75)
 }
-#okModalBtn{background:linear-gradient(135deg,#1dbd7d,#118657);padding:10px 18px}
+.modal-foot-end{justify-content:flex-end}
+.ok-btn{background:linear-gradient(135deg,#20c984,#118b5b);padding:10px 18px}
 
-@media(max-width:600px){#settings,#regions{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){
+ #settingsGrid,#regions{grid-template-columns:1fr 1fr}
+ .pop-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
 <header>
+ <div class="top-langs" role="group" aria-label="Language">
+  <button type="button" class="flag-btn" data-lang="uk-UA" title="Українська" aria-label="Українська">🇺🇦</button>
+  <button type="button" class="flag-btn" data-lang="en-US" title="English" aria-label="English">🇬🇧</button>
+  <button type="button" class="flag-btn" data-lang="ru-RU" title="Русский" aria-label="Русский">🇷🇺</button>
+ </div>
  <h1 id="tTitle">ПОВІТРЯНА ТРИВОГА УКРАЇНИ</h1>
  <p id="tSubtitle">Моніторинг тривог та сповіщення</p>
  <div id="connection"><span class="dot"></span><span id="connText">Очікування</span></div>
@@ -140,42 +294,68 @@ footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-ali
  <section class="panel">
   <h2 id="tControl">Керування</h2>
   <div class="actions">
-   <button id="start">▶ Увімкнути</button>
-   <button id="stop">■ Зупинити</button>
-   <button id="toggleSettings">Налаштування регіонів ▼</button>
-   <button id="openModalBtn">📋 Вікно тривог</button>
+   <button id="start">▶ Старт</button>
+   <button id="stop">■ Стоп</button>
+  </div>
+  <div class="pop-grid">
+   <button id="openSettingsModal">⚙️ Регіони</button>
+   <button id="openModalBtn">📋 Тривоги</button>
+   <button id="openVoiceModalBtn">🔊 Голос і сповіщення</button>
+   <button id="openLogModalBtn">📜 Журнал</button>
   </div>
  </section>
 
  <section class="panel">
-  <h2 id="tLangVoiceNotify">Мова, голос та сповіщення</h2>
-  <div class="lang-row">
-   <button type="button" class="lang-btn" data-lang="uk-UA">🇺🇦 Українська</button>
-   <button type="button" class="lang-btn" data-lang="en-US">🇬🇧 English</button>
-   <button type="button" class="lang-btn" data-lang="ru-RU">Русский</button>
+  <div class="map-head">
+   <h2 id="tMapTitle" style="margin:0">Карта регіонів</h2>
+   <div class="map-legend">
+    <span class="legend-item"><i class="swatch swatch-alert"></i><span id="tLegAlert">Тривога</span></span>
+    <span class="legend-item"><i class="swatch swatch-calm"></i><span id="tLegCalm">Спокійно</span></span>
+    <span class="legend-item"><i class="swatch swatch-muted"></i><span id="tLegMuted">Вимкнено</span></span>
+   </div>
   </div>
-  <div class="row">
-   <button id="testVoice">🔊 Перевірити голос</button>
-   <button id="notifyBtn">🔔 Увімкнути сповіщення</button>
-   <button id="testNotifyBtn" class="full">📨 Тест сповіщення</button>
-  </div>
-  <p class="small-note" id="notifyStatus">Натисніть «Увімкнути сповіщення».</p>
- </section>
+  <div class="map-wrap">
+   <svg id="uaMap" viewBox="0 0 760 470" role="img" aria-label="Ukraine regions map">
+    <!-- Запад и центр -->
+    <polygon class="map-region calm" data-r="Волинська область" points="118,54 185,44 202,96 158,124 110,104"/>
+    <polygon class="map-region calm" data-r="Львівська область" points="110,104 158,124 176,178 134,216 84,186 88,136"/>
+    <polygon class="map-region calm" data-r="Рівненська область" points="185,44 246,56 254,116 202,96"/>
+    <polygon class="map-region calm" data-r="Тернопільська область" points="158,124 202,96 218,162 176,178"/>
+    <polygon class="map-region calm" data-r="Івано-Франківська область" points="134,216 176,178 202,218 164,250 124,234"/>
+    <polygon class="map-region calm" data-r="Закарпатська область" points="84,186 134,216 124,234 74,214 66,196"/>
+    <polygon class="map-region calm" data-r="Чернівецька область" points="164,250 202,218 228,246 196,268"/>
+    <polygon class="map-region calm" data-r="Хмельницька область" points="202,96 254,116 250,192 218,162"/>
 
- <section class="panel hidden" id="settingsPanel">
-  <h2 id="tSelectRegions">Вибір регіонів</h2>
-  <p class="hint" id="tRegionHint">Вимкнені регіони не озвучуються та не враховуються у списку.</p>
-  <div class="row">
-   <button id="allOn">✓ Увімкнути всі</button>
-   <button id="allOff">✕ Вимкнути всі</button>
+    <!-- Север и центр -->
+    <polygon class="map-region calm" data-r="Житомирська область" points="246,56 324,52 328,124 254,116"/>
+    <polygon class="map-region calm" data-r="Київська область" points="324,52 396,64 392,142 328,124"/>
+    <circle class="map-region calm" data-r="м. Київ" cx="358" cy="103" r="10"/>
+    <polygon class="map-region calm" data-r="Чернігівська область" points="396,64 484,48 478,126 392,142"/>
+    <polygon class="map-region calm" data-r="Сумська область" points="484,48 564,66 552,144 478,126"/>
+    <polygon class="map-region calm" data-r="Вінницька область" points="254,116 328,124 322,208 250,192"/>
+    <polygon class="map-region calm" data-r="Черкаська область" points="328,124 392,142 428,186 356,204 322,208"/>
+    <polygon class="map-region calm" data-r="Кіровоградська область" points="322,208 356,204 428,186 446,254 352,258"/>
+    <polygon class="map-region calm" data-r="Полтавська область" points="392,142 478,126 518,176 472,216 428,186"/>
+
+    <!-- Восток и юг -->
+    <polygon class="map-region calm" data-r="Харківська область" points="552,144 636,138 648,214 574,228 518,176"/>
+    <polygon class="map-region calm" data-r="Дніпропетровська область" points="428,186 472,216 518,176 574,228 548,284 446,254"/>
+    <polygon class="map-region calm" data-r="Запорізька область" points="446,254 548,284 576,336 478,334 452,296"/>
+    <polygon class="map-region calm" data-r="Миколаївська область" points="352,258 446,254 452,296 414,332 346,314"/>
+    <polygon class="map-region calm" data-r="Одеська область" points="248,256 352,258 346,314 316,364 252,334 234,294"/>
+    <polygon class="map-region calm" data-r="Херсонська область" points="414,332 452,296 478,334 522,356 416,366 368,354"/>
+   </svg>
   </div>
-  <div id="settings"></div>
+  <div class="map-info-bar">
+   <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область на карті, щоб переглянути або перемкнути її.</span>
+   <button type="button" class="map-info-btn hidden" id="mapToggleBtn"></button>
+  </div>
  </section>
 
  <section class="panel">
   <div class="panel-top">
    <h2 id="tCurrentAlerts" style="margin:0">Поточні тривоги</h2>
-   <span class="hint" id="activeCount">0</span>
+   <span class="badge-num" id="activeCount">0</span>
   </div>
   <div id="currentAlerts"><div class="empty">Немає активних тривог</div></div>
  </section>
@@ -184,29 +364,81 @@ footer{max-width:1050px;margin:auto;padding:8px 16px 24px;color:#8291a8;text-ali
   <h2 id="tAllRegions">Усі регіони</h2>
   <div id="regions"></div>
  </section>
-
- <section class="panel">
-  <div class="panel-top">
-   <h2 id="tLog" style="margin:0">Журнал</h2>
-   <button id="clearLog">Очистити</button>
-  </div>
-  <div id="log"><div class="empty">Подій поки немає</div></div>
- </section>
 </main>
 
 <footer id="tFooter">Допоміжний сервіс. Не замінює офіційні оповіщення.</footer>
 
-<div class="modal-backdrop hidden" id="startupModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<!-- Всплывающее окно актуальных тревог -->
+<div class="modal-backdrop hidden" id="alertsModal" role="dialog" aria-modal="true" aria-labelledby="alertsModalTitle">
  <div class="modal-box">
   <div class="modal-head">
-   <h3 id="modalTitle">Актуальні тривоги</h3>
-   <button type="button" id="closeModalBtn" aria-label="Закрити">✕</button>
+   <h3 id="alertsModalTitle">Актуальні тривоги</h3>
+   <button type="button" class="close-x" id="closeAlertsModalBtn" aria-label="Закрити">✕</button>
   </div>
-  <div class="modal-body" id="modalBody">
-   <div class="empty" id="modalLoading">Завантаження даних...</div>
+  <div class="modal-body" id="alertsModalBody">
+   <div class="empty">Завантаження даних...</div>
+  </div>
+  <div class="modal-foot modal-foot-end">
+   <button type="button" class="ok-btn" id="okAlertsModalBtn">Закрити</button>
+  </div>
+ </div>
+</div>
+
+<!-- Всплывающее окно выбора регионов -->
+<div class="modal-backdrop hidden" id="regionsModal" role="dialog" aria-modal="true" aria-labelledby="regionsModalTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="regionsModalTitle">Вибір регіонів</h3>
+   <button type="button" class="close-x" id="closeRegionsModalBtn" aria-label="Закрити">✕</button>
+  </div>
+  <div class="modal-body">
+   <p class="hint" id="tRegionHint" style="margin:0">Вимкнені регіони не озвучуються та не враховуються у списку.</p>
+   <div class="row">
+    <button id="allOn">✓ Усі</button>
+    <button id="allOff">✕ Жоден</button>
+   </div>
+   <div id="settingsGrid"></div>
+  </div>
+  <div class="modal-foot modal-foot-end">
+   <button type="button" class="ok-btn" id="okRegionsModalBtn">Готово</button>
+  </div>
+ </div>
+</div>
+
+<!-- Всплывающее окно голоса и уведомлений -->
+<div class="modal-backdrop hidden" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="voiceModalTitle">Голос та сповіщення</h3>
+   <button type="button" class="close-x" id="closeVoiceModalBtn" aria-label="Закрити">✕</button>
+  </div>
+  <div class="modal-body">
+   <div class="row">
+    <button id="testVoice">🔊 Голос</button>
+    <button id="notifyBtn">🔔 Сповіщення</button>
+    <button id="testNotifyBtn">📨 Тест</button>
+   </div>
+   <p class="small-note" id="notifyStatus">Натисніть «Сповіщення».</p>
+  </div>
+  <div class="modal-foot modal-foot-end">
+   <button type="button" class="ok-btn" id="okVoiceModalBtn">Готово</button>
+  </div>
+ </div>
+</div>
+
+<!-- Всплывающее окно журнала -->
+<div class="modal-backdrop hidden" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="logModalTitle">Журнал</h3>
+   <button type="button" class="close-x" id="closeLogModalBtn" aria-label="Закрити">✕</button>
+  </div>
+  <div class="modal-body">
+   <div id="log"><div class="empty">Подій поки немає</div></div>
   </div>
   <div class="modal-foot">
-   <button type="button" id="okModalBtn">Закрити</button>
+   <button type="button" id="clearLog">Очистити</button>
+   <button type="button" class="ok-btn" id="okLogModalBtn">Закрити</button>
   </div>
  </div>
 </div>
@@ -269,26 +501,34 @@ const I18N = {
   statusNormal: "У ВИБРАНИХ РЕГІОНАХ ТРИВОГ НЕМАЄ",
   updated: t => `Останнє оновлення: ${t}`,
   control: "Керування",
-  start: "▶ Увімкнути",
-  stop: "■ Зупинити",
-  openModal: "📋 Вікно тривог",
-  showSettings: "Налаштування регіонів ▼",
-  hideSettings: "Сховати налаштування ▲",
-  langVoiceNotify: "Мова, голос та сповіщення",
-  testVoice: "🔊 Перевірити голос",
-  enableNotify: "🔔 Увімкнути сповіщення",
-  testNotify: "📨 Тест сповіщення",
-  notifyPrompt: "Натисніть «Увімкнути сповіщення».",
+  start: "▶ Старт",
+  stop: "■ Стоп",
+  openSettings: "⚙️ Регіони",
+  openModal: "📋 Тривоги",
+  openVoiceModal: "🔊 Голос і сповіщення",
+  openLog: "📜 Журнал",
+  mapTitle: "Карта регіонів",
+  legAlert: "Тривога",
+  legCalm: "Спокійно",
+  legMuted: "Вимкнено",
+  mapHint: "Натисніть на область на карті, щоб переглянути або перемкнути її.",
+  mapInfo: (name, state) => `${name}: ${state}`,
+  mapEnableBtn: "Увімкнути регіон",
+  mapDisableBtn: "Вимкнути регіон",
+  voiceNotify: "Голос та сповіщення",
+  testVoice: "🔊 Голос",
+  enableNotify: "🔔 Сповіщення",
+  testNotify: "📨 Тест",
+  notifyPrompt: "Натисніть «Сповіщення».",
   notifyUnsupported: "Браузер не підтримує сповіщення.",
-  notifyEnabled: "Сповіщення вже дозволено.",
   notifySwOk: "Сповіщення підключено (Service Worker активний).",
   notifyBrowserOk: "Сповіщення дозволено у браузері.",
   notifyDenied: "Сповіщення заблоковано в налаштуваннях браузера.",
-  notifyNotGranted: "Дозвіл не надано.",
   selectRegions: "Вибір регіонів",
   regionHint: "Вимкнені регіони не озвучуються та не враховуються у списку.",
-  allOn: "✓ Увімкнути всі",
-  allOff: "✕ Вимкнути всі",
+  allOn: "✓ Усі",
+  allOff: "✕ Жоден",
+  done: "Готово",
   on: "УВІМК",
   off: "ВИМК",
   currentAlerts: "Поточні тривоги",
@@ -301,7 +541,6 @@ const I18N = {
   endLabel: "Кінець",
   log: "Журнал",
   clearLog: "Очистити",
-  noLog: "Подій поки немає",
   logCleared: "Журнал порожній",
   startLog: "Моніторинг увімкнено, усе працює.",
   voiceStart: "Моніторинг увімкнено, усе працює.",
@@ -338,24 +577,32 @@ const I18N = {
   control: "Controls",
   start: "▶ Start",
   stop: "■ Stop",
-  openModal: "📋 Alerts popup",
-  showSettings: "Region settings ▼",
-  hideSettings: "Hide settings ▲",
-  langVoiceNotify: "Language, voice & notifications",
-  testVoice: "🔊 Test voice",
-  enableNotify: "🔔 Enable notifications",
-  testNotify: "📨 Test notification",
-  notifyPrompt: "Click “Enable notifications”.",
+  openSettings: "⚙️ Regions",
+  openModal: "📋 Alerts",
+  openVoiceModal: "🔊 Voice & alerts",
+  openLog: "📜 Log",
+  mapTitle: "Regions map",
+  legAlert: "Alert",
+  legCalm: "Clear",
+  legMuted: "Disabled",
+  mapHint: "Click a region on the map to inspect or toggle monitoring for it.",
+  mapInfo: (name, state) => `${name}: ${state}`,
+  mapEnableBtn: "Enable region",
+  mapDisableBtn: "Disable region",
+  voiceNotify: "Voice & notifications",
+  testVoice: "🔊 Voice",
+  enableNotify: "🔔 Notify",
+  testNotify: "📨 Test",
+  notifyPrompt: "Click “Notify”.",
   notifyUnsupported: "Browser does not support notifications.",
-  notifyEnabled: "Notifications already allowed.",
   notifySwOk: "Notifications enabled (Service Worker active).",
   notifyBrowserOk: "Notifications allowed in browser.",
   notifyDenied: "Notifications blocked in browser settings.",
-  notifyNotGranted: "Permission not granted.",
   selectRegions: "Select regions",
   regionHint: "Disabled regions are muted and excluded from the active list.",
-  allOn: "✓ Enable all",
-  allOff: "✕ Disable all",
+  allOn: "✓ All",
+  allOff: "✕ None",
+  done: "Done",
   on: "ON",
   off: "OFF",
   currentAlerts: "Current alerts",
@@ -368,7 +615,6 @@ const I18N = {
   endLabel: "End",
   log: "Event log",
   clearLog: "Clear",
-  noLog: "No events yet",
   logCleared: "Log is empty",
   startLog: "Monitoring started, everything is working.",
   voiceStart: "Monitoring started, everything is working.",
@@ -403,26 +649,34 @@ const I18N = {
   statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ",
   updated: t => `Последнее обновление: ${t}`,
   control: "Управление",
-  start: "▶ Включить",
-  stop: "■ Остановить",
-  openModal: "📋 Окно тревог",
-  showSettings: "Настройки регионов ▼",
-  hideSettings: "Скрыть настройки ▲",
-  langVoiceNotify: "Язык, голос и уведомления",
-  testVoice: "🔊 Проверить голос",
-  enableNotify: "🔔 Включить уведомления",
-  testNotify: "📨 Тест уведомления",
-  notifyPrompt: "Нажмите «Включить уведомления».",
+  start: "▶ Старт",
+  stop: "■ Стоп",
+  openSettings: "⚙️ Регионы",
+  openModal: "📋 Тревоги",
+  openVoiceModal: "🔊 Голос и уведомления",
+  openLog: "📜 Журнал",
+  mapTitle: "Карта регионов",
+  legAlert: "Тревога",
+  legCalm: "Спокойно",
+  legMuted: "Выключен",
+  mapHint: "Нажмите на область на карте, чтобы посмотреть статус или переключить её.",
+  mapInfo: (name, state) => `${name}: ${state}`,
+  mapEnableBtn: "Включить регион",
+  mapDisableBtn: "Выключить регион",
+  voiceNotify: "Голос и уведомления",
+  testVoice: "🔊 Голос",
+  enableNotify: "🔔 Уведомления",
+  testNotify: "📨 Тест",
+  notifyPrompt: "Нажмите «Уведомления».",
   notifyUnsupported: "Браузер не поддерживает уведомления.",
-  notifyEnabled: "Уведомления уже разрешены.",
   notifySwOk: "Уведомления подключены (Service Worker активен).",
   notifyBrowserOk: "Уведомления разрешены в браузере.",
   notifyDenied: "Уведомления заблокированы в настройках браузера.",
-  notifyNotGranted: "Разрешение не выдано.",
   selectRegions: "Выбор регионов",
   regionHint: "Отключённые регионы не озвучиваются и не учитываются в списке.",
-  allOn: "✓ Включить все",
-  allOff: "✕ Отключить все",
+  allOn: "✓ Все",
+  allOff: "✕ Ни один",
+  done: "Готово",
   on: "ВКЛ",
   off: "ВЫКЛ",
   currentAlerts: "Текущие тревоги",
@@ -435,7 +689,6 @@ const I18N = {
   endLabel: "Конец",
   log: "Журнал",
   clearLog: "Очистить",
-  noLog: "Событий пока нет",
   logCleared: "Журнал пуст",
   startLog: "Мониторинг включён, всё работает.",
   voiceStart: "Мониторинг включён, всё работает.",
@@ -476,6 +729,7 @@ try {
 
 const timing = new Map(REGIONS.map(r => [r, { start: null, end: null }]));
 const cards = new Map();
+let focusedRegion = null;
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
@@ -522,8 +776,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function speak(text) {
- if (!("speechSynthesis" in window)) return;
- if (document.hidden) return;
+ if (!("speechSynthesis" in window) || document.hidden) return;
  try {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -560,9 +813,7 @@ async function setupNotifications() {
   return false;
  }
  if ("serviceWorker" in navigator) {
-  try {
-   swReg = await navigator.serviceWorker.register("./sw.js");
-  } catch (e) {}
+  try { swReg = await navigator.serviceWorker.register("./sw.js"); } catch (e) {}
  }
  if (Notification.permission === "default") {
   await Notification.requestPermission();
@@ -589,18 +840,14 @@ async function sendNotify(title, body, tag = "alert") {
  } catch (e) {}
 }
 
-function openModal() {
- $("startupModal").classList.remove("hidden");
-}
-function closeModal() {
- $("startupModal").classList.add("hidden");
-}
+function showBackdrop(id) { $(id).classList.remove("hidden"); }
+function hideBackdrop(id) { $(id).classList.add("hidden"); }
 
-function renderModalAlerts() {
+function renderAlertsModal() {
  const t = tr();
- $("modalTitle").textContent = t.modalTitle;
- $("okModalBtn").textContent = t.modalClose;
- const body = $("modalBody");
+ $("alertsModalTitle").textContent = t.modalTitle;
+ $("okAlertsModalBtn").textContent = t.modalClose;
+ const body = $("alertsModalBody");
  body.innerHTML = "";
 
  if (lastModalError) {
@@ -612,7 +859,6 @@ function renderModalAlerts() {
  }
 
  const filtered = allApiActive.filter(item => enabled.has(item.name));
-
  if (!filtered.length) {
   const empty = document.createElement("div");
   empty.className = "empty";
@@ -634,10 +880,10 @@ function renderModalAlerts() {
 async function loadInitialModalSnapshot() {
  const t = tr();
  lastModalError = "";
- $("modalTitle").textContent = t.modalTitle;
- $("okModalBtn").textContent = t.modalClose;
- $("modalBody").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
- openModal();
+ $("alertsModalTitle").textContent = t.modalTitle;
+ $("okAlertsModalBtn").textContent = t.modalClose;
+ $("alertsModalBody").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
+ showBackdrop("alertsModal");
 
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
@@ -654,24 +900,54 @@ async function loadInitialModalSnapshot() {
    parsed.push({ name: r, startedAt: ms && !Number.isNaN(ms) ? ms : null });
   }
   allApiActive = parsed;
-  renderModalAlerts();
+  renderAlertsModal();
  } catch (e) {
   lastModalError = tr().modalError;
-  renderModalAlerts();
+  renderAlertsModal();
  }
 }
 
-$("closeModalBtn").onclick = closeModal;
-$("okModalBtn").onclick = closeModal;
-$("openModalBtn").onclick = () => {
- renderModalAlerts();
- openModal();
+$("closeAlertsModalBtn").onclick = () => hideBackdrop("alertsModal");
+$("okAlertsModalBtn").onclick = () => hideBackdrop("alertsModal");
+$("alertsModal").onclick = e => { if (e.target === $("alertsModal")) hideBackdrop("alertsModal"); };
+$("openModalBtn").onclick = () => { renderAlertsModal(); showBackdrop("alertsModal"); };
+
+$("openSettingsModal").onclick = () => {
+ $("regionsModalTitle").textContent = tr().selectRegions;
+ $("okRegionsModalBtn").textContent = tr().done;
+ showBackdrop("regionsModal");
 };
-$("startupModal").onclick = e => {
- if (e.target === $("startupModal")) closeModal();
+$("closeRegionsModalBtn").onclick = () => hideBackdrop("regionsModal");
+$("okRegionsModalBtn").onclick = () => hideBackdrop("regionsModal");
+$("regionsModal").onclick = e => { if (e.target === $("regionsModal")) hideBackdrop("regionsModal"); };
+
+$("openVoiceModalBtn").onclick = () => {
+ $("voiceModalTitle").textContent = tr().voiceNotify;
+ $("okVoiceModalBtn").textContent = tr().done;
+ refreshNotifyStatus();
+ showBackdrop("voiceModal");
 };
+$("closeVoiceModalBtn").onclick = () => hideBackdrop("voiceModal");
+$("okVoiceModalBtn").onclick = () => hideBackdrop("voiceModal");
+$("voiceModal").onclick = e => { if (e.target === $("voiceModal")) hideBackdrop("voiceModal"); };
+
+$("openLogModalBtn").onclick = () => {
+ $("logModalTitle").textContent = tr().log;
+ $("clearLog").textContent = tr().clearLog;
+ $("okLogModalBtn").textContent = tr().modalClose;
+ showBackdrop("logModal");
+};
+$("closeLogModalBtn").onclick = () => hideBackdrop("logModal");
+$("okLogModalBtn").onclick = () => hideBackdrop("logModal");
+$("logModal").onclick = e => { if (e.target === $("logModal")) hideBackdrop("logModal"); };
+
 document.addEventListener("keydown", e => {
- if (e.key === "Escape") closeModal();
+ if (e.key === "Escape") {
+  hideBackdrop("alertsModal");
+  hideBackdrop("regionsModal");
+  hideBackdrop("voiceModal");
+  hideBackdrop("logModal");
+ }
 });
 
 function setConnectionView() {
@@ -687,6 +963,22 @@ function setConnectionView() {
  $("connection").style.color = color;
 }
 
+function updateMapInfo() {
+ const t = tr();
+ const btn = $("mapToggleBtn");
+ if (!focusedRegion || !REGIONS.includes(focusedRegion)) {
+  $("mapSelectedText").textContent = t.mapHint;
+  btn.classList.add("hidden");
+  return;
+ }
+ const on = enabled.has(focusedRegion);
+ const isAlert = on && activeNow.has(focusedRegion);
+ const stateLabel = !on ? t.disabledRegion : (isAlert ? t.alertState : t.calmState);
+ $("mapSelectedText").textContent = t.mapInfo(getRegionLabel(focusedRegion), stateLabel);
+ btn.textContent = on ? t.mapDisableBtn : t.mapEnableBtn;
+ btn.classList.remove("hidden");
+}
+
 function applyTranslations() {
  const t = tr();
  document.documentElement.lang = voiceLang.split("-")[0];
@@ -696,28 +988,34 @@ function applyTranslations() {
  $("tControl").textContent = t.control;
  $("start").textContent = t.start;
  $("stop").textContent = t.stop;
+ $("openSettingsModal").textContent = t.openSettings;
  $("openModalBtn").textContent = t.openModal;
- const hidden = $("settingsPanel").classList.contains("hidden");
- $("toggleSettings").textContent = hidden ? t.showSettings : t.hideSettings;
- $("tLangVoiceNotify").textContent = t.langVoiceNotify;
+ $("openVoiceModalBtn").textContent = t.openVoiceModal;
+ $("openLogModalBtn").textContent = t.openLog;
+ $("tMapTitle").textContent = t.mapTitle;
+ $("tLegAlert").textContent = t.legAlert;
+ $("tLegCalm").textContent = t.legCalm;
+ $("tLegMuted").textContent = t.legMuted;
+ $("voiceModalTitle").textContent = t.voiceNotify;
  $("testVoice").textContent = t.testVoice;
  $("notifyBtn").textContent = t.enableNotify;
  $("testNotifyBtn").textContent = t.testNotify;
- $("tSelectRegions").textContent = t.selectRegions;
+ $("okVoiceModalBtn").textContent = t.done;
+ $("regionsModalTitle").textContent = t.selectRegions;
  $("tRegionHint").textContent = t.regionHint;
  $("allOn").textContent = t.allOn;
  $("allOff").textContent = t.allOff;
+ $("okRegionsModalBtn").textContent = t.done;
+ $("logModalTitle").textContent = t.log;
+ $("clearLog").textContent = t.clearLog;
+ $("okLogModalBtn").textContent = t.modalClose;
  $("tCurrentAlerts").textContent = t.currentAlerts;
  $("tAllRegions").textContent = t.allRegions;
- $("tLog").textContent = t.log;
- $("clearLog").textContent = t.clearLog;
  $("tFooter").textContent = t.footer;
  $("updated").textContent = t.updated(fmtTime(lastUpdateMs));
  setConnectionView();
  refreshNotifyStatus();
- if (!$("startupModal").classList.contains("hidden")) {
-  renderModalAlerts();
- }
+ if (!$("alertsModal").classList.contains("hidden")) renderAlertsModal();
  render();
 }
 
@@ -740,12 +1038,14 @@ function render() {
   const on = enabled.has(r);
   const isAlert = on && activeNow.has(r);
   const tm = timing.get(r);
-  const btn = $("settings").querySelector(`[data-r="${CSS.escape(r)}"]`);
+
+  const btn = $("settingsGrid").querySelector(`[data-r="${CSS.escape(r)}"]`);
   if (btn) {
    btn.classList.toggle("on", on);
    btn.firstChild.textContent = getRegionLabel(r);
    btn.lastChild.textContent = on ? t.on : t.off;
   }
+
   const card = cards.get(r);
   if (card) {
    card.className = "region" + (isAlert ? " active" : "") + (!on ? " muted" : "");
@@ -753,7 +1053,18 @@ function render() {
    card.querySelector("small").textContent = !on ? t.disabledRegion : (isAlert ? t.alertState : t.calmState);
    card.querySelector("span").textContent = `${t.startLabel}: ${fmtTime(tm.start)} • ${t.endLabel}: ${fmtTime(tm.end)}`;
   }
+
+  const shape = $("uaMap").querySelector(`[data-r="${CSS.escape(r)}"]`);
+  if (shape) {
+   const stateCls = !on ? "muted" : (isAlert ? "alert" : "calm");
+   shape.classList.remove("calm", "alert", "muted", "selected-focus");
+   shape.classList.add(stateCls);
+   if (focusedRegion === r) shape.classList.add("selected-focus");
+   shape.setAttribute("aria-label", `${getRegionLabel(r)} — ${!on ? t.disabledRegion : (isAlert ? t.alertState : t.calmState)}`);
+  }
  });
+
+ updateMapInfo();
 
  const panel = $("statusPanel");
  panel.className = "panel ";
@@ -768,9 +1079,7 @@ function render() {
   $("status").textContent = t.statusNormal;
  }
 
- if (!$("startupModal").classList.contains("hidden")) {
-  renderModalAlerts();
- }
+ if (!$("alertsModal").classList.contains("hidden")) renderAlertsModal();
 }
 
 REGIONS.forEach(r => {
@@ -784,29 +1093,46 @@ REGIONS.forEach(r => {
   saveRegions();
   render();
  };
- $("settings").append(btn);
+ $("settingsGrid").append(btn);
 
  const card = document.createElement("div");
  card.className = "region";
  card.innerHTML = `<strong></strong><small></small><span></span>`;
+ card.onclick = () => {
+  focusedRegion = r;
+  render();
+ };
  $("regions").append(card);
  cards.set(r, card);
 });
 
-document.querySelectorAll(".lang-btn").forEach(btn => {
+$("uaMap").querySelectorAll("[data-r]").forEach(shape => {
+ shape.onclick = () => {
+  const r = shape.getAttribute("data-r");
+  if (!REGIONS.includes(r)) return;
+  focusedRegion = r;
+  render();
+ };
+});
+
+$("mapToggleBtn").onclick = () => {
+ if (!focusedRegion || !REGIONS.includes(focusedRegion)) return;
+ if (enabled.has(focusedRegion)) enabled.delete(focusedRegion);
+ else enabled.add(focusedRegion);
+ saveRegions();
+ render();
+};
+
+document.querySelectorAll(".flag-btn").forEach(btn => {
  btn.onclick = () => {
   voiceLang = btn.dataset.lang;
   try { localStorage.setItem(LANG_KEY, voiceLang); } catch (e) {}
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
+  document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
   applyTranslations();
  };
 });
-document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
+document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
 
-$("toggleSettings").onclick = () => {
- $("settingsPanel").classList.toggle("hidden");
- applyTranslations();
-};
 $("allOn").onclick = () => { enabled = new Set(REGIONS); saveRegions(); render(); };
 $("allOff").onclick = () => { enabled.clear(); saveRegions(); render(); };
 $("clearLog").onclick = () => { $("log").innerHTML = `<div class="empty">${tr().logCleared}</div>`; };
