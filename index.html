@@ -307,10 +307,10 @@ const I18N = {
   testSent: "Отправлено тестовое уведомление",
   testNotifyTitle: "Тест уведомления",
   footer: "Вспомогательный сервис. Не заменяет официальные оповещения.",
-  modalTitle: "Актуальные тревоги на момент загрузки",
+  modalTitle: "Актуальные тревоги (выбранные регионы)",
   modalClose: "Закрыть",
   modalLoading: "Загрузка данных...",
-  modalEmpty: "Сейчас активных тревог нет",
+  modalEmpty: "В выбранных регионах сейчас нет активных тревог",
   modalError: "Не удалось загрузить данные о тревогах",
   alertPrefix: "ТРЕВОГА",
   clearPrefix: "ОТБОЙ",
@@ -370,10 +370,10 @@ const I18N = {
   testSent: "Test notification sent",
   testNotifyTitle: "Notification test",
   footer: "Helper service. Does not replace official alerts or authorities.",
-  modalTitle: "Current alerts on load",
+  modalTitle: "Current alerts (selected regions)",
   modalClose: "Close",
   modalLoading: "Loading data...",
-  modalEmpty: "No active alerts right now",
+  modalEmpty: "No active alerts in selected regions right now",
   modalError: "Failed to load alert data",
   alertPrefix: "ALERT",
   clearPrefix: "CLEAR",
@@ -433,10 +433,10 @@ const I18N = {
   testSent: "Надіслано тестове сповіщення",
   testNotifyTitle: "Тест сповіщення",
   footer: "Допоміжний сервіс. Не замінює офіційні оповіщення.",
-  modalTitle: "Актуальні тривоги під час завантаження",
+  modalTitle: "Актуальні тривоги (вибрані регіони)",
   modalClose: "Закрити",
   modalLoading: "Завантаження даних...",
-  modalEmpty: "Зараз активних тривог немає",
+  modalEmpty: "У вибраних регіонах зараз немає активних тривог",
   modalError: "Не вдалося завантажити дані про тривоги",
   alertPrefix: "ТРИВОГА",
   clearPrefix: "ВІДБІЙ",
@@ -468,6 +468,7 @@ const cards = new Map();
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
+let lastModalError = "";
 let lastUpdateMs = null;
 let connState = "wait";
 let running = false;
@@ -567,7 +568,7 @@ async function sendNotify(title, body, tag = "alert") {
  } catch (e) {}
 }
 
-/* Всплывающее окно тревог при загрузке */
+/* Всплывающее окно тревог (только выбранные регионы) */
 function openModal() {
  $("startupModal").classList.remove("hidden");
 }
@@ -575,22 +576,24 @@ function closeModal() {
  $("startupModal").classList.add("hidden");
 }
 
-function renderModalAlerts(list, errorText = "") {
+function renderModalAlerts() {
  const t = tr();
  $("modalTitle").textContent = t.modalTitle;
  $("okModalBtn").textContent = t.modalClose;
  const body = $("modalBody");
  body.innerHTML = "";
 
- if (errorText) {
+ if (lastModalError) {
   const err = document.createElement("div");
   err.className = "empty";
-  err.textContent = errorText;
+  err.textContent = lastModalError;
   body.append(err);
   return;
  }
 
- if (!list.length) {
+ const filtered = allApiActive.filter(item => enabled.has(item.name));
+
+ if (!filtered.length) {
   const empty = document.createElement("div");
   empty.className = "empty";
   empty.textContent = t.modalEmpty;
@@ -598,7 +601,7 @@ function renderModalAlerts(list, errorText = "") {
   return;
  }
 
- list.forEach(item => {
+ filtered.forEach(item => {
   const row = document.createElement("div");
   row.className = "alert-item";
   const label = getRegionLabel(item.name);
@@ -610,7 +613,9 @@ function renderModalAlerts(list, errorText = "") {
 
 async function loadInitialModalSnapshot() {
  const t = tr();
- renderModalAlerts([]);
+ lastModalError = "";
+ $("modalTitle").textContent = t.modalTitle;
+ $("okModalBtn").textContent = t.modalClose;
  $("modalBody").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
  openModal();
 
@@ -629,16 +634,17 @@ async function loadInitialModalSnapshot() {
    parsed.push({ name: r, startedAt: ms && !Number.isNaN(ms) ? ms : null });
   }
   allApiActive = parsed;
-  renderModalAlerts(allApiActive);
+  renderModalAlerts();
  } catch (e) {
-  renderModalAlerts([], tr().modalError);
+  lastModalError = tr().modalError;
+  renderModalAlerts();
  }
 }
 
 $("closeModalBtn").onclick = closeModal;
 $("okModalBtn").onclick = closeModal;
 $("openModalBtn").onclick = () => {
- renderModalAlerts(allApiActive);
+ renderModalAlerts();
  openModal();
 };
 $("startupModal").onclick = e => {
@@ -689,7 +695,7 @@ function applyTranslations() {
  setConnectionView();
  refreshNotifyStatus();
  if (!$("startupModal").classList.contains("hidden")) {
-  renderModalAlerts(allApiActive);
+  renderModalAlerts();
  }
  render();
 }
@@ -739,6 +745,10 @@ function render() {
  } else {
   panel.className += "status-normal";
   $("status").textContent = t.statusNormal;
+ }
+
+ if (!$("startupModal").classList.contains("hidden")) {
+  renderModalAlerts();
  }
 }
 
@@ -803,6 +813,7 @@ async function poll() {
   );
   const now = Date.now();
   activeNow = next;
+  lastModalError = "";
   allApiActive = [...next].map(r => ({ name: r, startedAt: timing.get(r).start || now }));
 
   if (firstLoad) {
