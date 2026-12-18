@@ -136,11 +136,11 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  background:linear-gradient(135deg,#f25c6b,#be3343);
  box-shadow:0 8px 20px rgba(242,92,107,.24)
 }
-#openSettingsMenu,#openModalBtn,#openAllRegionsBtn,#openVoiceModalBtn,#openLogModalBtn,#openRecent5hBtn{
+#openSettingsMenu,#openModalBtn,#openAllRegionsBtn,#openVoiceModalBtn,#openLogModalBtn{
  background:linear-gradient(135deg,#2e4263,#21314b);
  border:1px solid var(--border)
 }
-#openSettingsMenu:hover,#openModalBtn:hover,#openAllRegionsBtn:hover,#openVoiceModalBtn:hover,#openLogModalBtn:hover,#openRecent5hBtn:hover{
+#openSettingsMenu:hover,#openModalBtn:hover,#openAllRegionsBtn:hover,#openVoiceModalBtn:hover,#openLogModalBtn:hover{
  border-color:var(--border-strong)
 }
 #testVoice{background:linear-gradient(135deg,#3a5b8c,#294269)}
@@ -148,7 +148,7 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 #testNotifyBtn{background:linear-gradient(135deg,#2d6685,#204c63);grid-column:1/-1}
 #allOn{background:linear-gradient(135deg,#1c8562,#136147)}
 #allOff{background:linear-gradient(135deg,#4f5e75,#3b4759)}
-#clearLog,#clearRecent5h{background:#344663;padding:9px 14px;font-size:12px}
+#clearLog{background:#344663;padding:9px 14px;font-size:12px}
 
 .context-menu{
  position:fixed;z-index:2500;
@@ -165,7 +165,7 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  padding:12px 14px;border-bottom:1px solid var(--border);
  background:rgba(10,17,32,.65)
 }
-.ctx-title{font-size:14px;font-weight:800}
+.ctx-title{font-size:13px;font-weight:800;line-height:1.35}
 .ctx-close{
  padding:5px 9px;border-radius:8px;background:#314461;font-size:12px;line-height:1
 }
@@ -198,6 +198,7 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  color:#fff;border-color:#ff8f9b
 }
 
+/* Премиальная интерактивная карта регионов */
 .map-head{
  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
  margin-bottom:12px
@@ -205,54 +206,62 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 .map-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
-.swatch-alert{background:#ff4d5e;box-shadow:0 0 8px rgba(255,77,94,.6)}
-.swatch-calm{background:#19c37d}
+.swatch-alert{background:#ff4d5e;box-shadow:0 0 10px rgba(255,77,94,.75)}
+.swatch-calm{background:#19c37d;box-shadow:0 0 8px rgba(25,195,125,.4)}
 .swatch-muted{background:#3b4b66}
 .map-wrap{
  position:relative;
- border:1px solid rgba(126,172,240,.28);border-radius:16px;
+ border:1px solid rgba(132,182,255,.34);border-radius:18px;
  background:
-  radial-gradient(circle at 22% 20%,rgba(64,148,255,.16),transparent 45%),
-  radial-gradient(circle at 78% 72%,rgba(25,195,125,.10),transparent 48%),
-  linear-gradient(180deg,#0b1528 0%,#070e1c 100%);
- box-shadow:inset 0 0 36px rgba(2,6,14,.7);
+  radial-gradient(circle at 18% 18%,rgba(74,158,255,.22),transparent 46%),
+  radial-gradient(circle at 82% 76%,rgba(25,195,125,.14),transparent 52%),
+  radial-gradient(circle at 54% 48%,rgba(255,77,94,.06),transparent 60%),
+  linear-gradient(180deg,#0b172c 0%,#060d1b 100%);
+ box-shadow:inset 0 0 44px rgba(1,5,14,.78),0 14px 32px rgba(0,0,0,.45);
  padding:12px;overflow:auto
 }
-#uaMap{width:100%;min-width:640px;height:auto;max-height:470px;display:block;margin:auto}
+#uaMap{width:100%;min-width:640px;height:auto;max-height:475px;display:block;margin:auto}
 .map-region{
  cursor:pointer;
  transition:fill .22s ease,stroke .22s ease,opacity .22s ease,filter .22s ease
 }
 .map-region.calm{
- fill:url(#gradCalm);stroke:#4ce0a2;stroke-width:1.75
+ fill:url(#gradCalm);stroke:#52e5a8;stroke-width:1.85
 }
 .map-region.calm:hover{
- fill:rgba(25,195,125,.48);stroke:#84f2c3
+ fill:url(#gradCalmHover);stroke:#9cf7d0;stroke-width:2.2
 }
 .map-region.alert{
- fill:url(#gradAlert);stroke:#ff8b97;stroke-width:2.2;
+ fill:url(#gradAlert);stroke:#ff96a1;stroke-width:2.35;
  filter:url(#glowAlert)
 }
 .map-region.alert:hover{
- fill:rgba(255,77,94,.68);stroke:#ffc0c7
+ fill:url(#gradAlertHover);stroke:#ffd0d5;stroke-width:2.6
 }
 .map-region.muted{
- fill:rgba(66,85,116,.24);stroke:#5d749c;stroke-width:1.35;opacity:.62
+ fill:url(#gradMuted);stroke:#647ca6;stroke-width:1.4;opacity:.66
 }
-.map-region.selected-focus{stroke:#ffffff;stroke-width:2.8}
+.map-region.selected-focus{
+ stroke:#ffffff;stroke-width:3;filter:url(#glowFocus)
+}
 .map-label{
- font-size:10.5px;font-weight:700;fill:#f7faff;
+ font-size:10.5px;font-weight:700;fill:#f8fbff;
  text-anchor:middle;dominant-baseline:central;
  pointer-events:none;
- paint-order:stroke;stroke:rgba(6,12,24,.95);stroke-width:3.4px;stroke-linejoin:round
+ paint-order:stroke;stroke:rgba(5,11,23,.96);stroke-width:3.6px;stroke-linejoin:round
 }
-.map-label.alert-text{fill:#ffe1e5}
-.map-label.muted-text{fill:#a8b8d2;opacity:.8}
+.map-label.alert-text{fill:#ffe5e8}
+.map-label.muted-text{fill:#b0c0d8;opacity:.84}
 .map-info-bar{
- margin-top:10px;padding:10px 14px;border-radius:12px;
- background:rgba(16,26,46,.86);border:1px solid var(--border);
- display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
- font-size:12px
+ margin-top:10px;padding:12px 15px;border-radius:13px;
+ background:linear-gradient(135deg,rgba(18,30,54,.92),rgba(11,19,36,.94));
+ border:1px solid rgba(132,182,255,.28);
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+ font-size:12.5px
+}
+.map-info-bar.is-alert{
+ border-color:rgba(255,107,122,.58);
+ background:linear-gradient(135deg,rgba(92,28,40,.72),rgba(28,13,22,.92))
 }
 
 #modalRegionsGrid{
@@ -276,26 +285,12 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  border:1px solid rgba(255,114,128,.45);
  font-size:13px;font-weight:700
 }
-.recent-item{
- display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
- padding:11px 13px;border-radius:12px;
- background:rgba(23,36,60,.86);border:1px solid var(--border);
- font-size:13px
-}
-.recent-item.alert{
- border-color:rgba(255,107,122,.48);
- background:linear-gradient(135deg,rgba(104,32,45,.75),rgba(56,18,28,.88))
-}
-.recent-item.clear{
- border-color:rgba(25,195,125,.35)
-}
-.recent-time{color:var(--muted);font-size:11px;white-space:nowrap}
 .empty{
  padding:15px;border-radius:12px;
  background:rgba(22,34,56,.72);border:1px dashed var(--border);
  color:var(--muted);text-align:center;font-size:13px
 }
-#log,#recent5hList{max-height:52vh;overflow:auto}
+#log{max-height:52vh;overflow:auto}
 .log-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(128,158,205,.14);font-size:13px}
 .log-row:last-child{border-bottom:0}
 .log-time{color:var(--muted);font-size:11px;white-space:nowrap}
@@ -392,7 +387,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    <button id="openAllRegionsBtn" type="button">🗺️ Усі регіони</button>
    <button id="openVoiceModalBtn" type="button">🔊 Голос і сповіщення</button>
    <button id="openLogModalBtn" type="button">📜 Журнал</button>
-   <button id="openRecent5hBtn" type="button">🕒 За 5 часов</button>
   </div>
  </section>
 
@@ -409,17 +403,44 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    <svg id="uaMap" viewBox="0 0 760 460" role="img" aria-label="Ukraine regions map">
     <defs>
      <linearGradient id="gradCalm" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#19c37d" stop-opacity=".42"/>
-      <stop offset="100%" stop-color="#0d7a52" stop-opacity=".24"/>
+      <stop offset="0%" stop-color="#22d38a" stop-opacity=".46"/>
+      <stop offset="100%" stop-color="#0b6e4a" stop-opacity=".26"/>
+     </linearGradient>
+     <linearGradient id="gradCalmHover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38eb9f" stop-opacity=".62"/>
+      <stop offset="100%" stop-color="#118d5f" stop-opacity=".38"/>
      </linearGradient>
      <linearGradient id="gradAlert" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff6574" stop-opacity=".68"/>
-      <stop offset="100%" stop-color="#a61c2d" stop-opacity=".45"/>
+      <stop offset="0%" stop-color="#ff6b7a" stop-opacity=".76"/>
+      <stop offset="100%" stop-color="#9e1728" stop-opacity=".50"/>
      </linearGradient>
-     <filter id="glowAlert" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff4d5e" flood-opacity=".75"/>
+     <linearGradient id="gradAlertHover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8a96" stop-opacity=".88"/>
+      <stop offset="100%" stop-color="#bd1f33" stop-opacity=".64"/>
+     </linearGradient>
+     <linearGradient id="gradMuted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#53688c" stop-opacity=".32"/>
+      <stop offset="100%" stop-color="#2b3850" stop-opacity=".22"/>
+     </linearGradient>
+     <filter id="glowAlert" x="-28%" y="-28%" width="156%" height="156%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ff4d5e" flood-opacity=".82"/>
+     </filter>
+     <filter id="glowFocus" x="-28%" y="-28%" width="156%" height="156%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#b8d9ff" flood-opacity=".9"/>
      </filter>
     </defs>
+
+    <g stroke="rgba(130,175,245,.08)" stroke-width="1" pointer-events="none">
+     <line x1="0" y1="92" x2="760" y2="92"/>
+     <line x1="0" y1="184" x2="760" y2="184"/>
+     <line x1="0" y1="276" x2="760" y2="276"/>
+     <line x1="0" y1="368" x2="760" y2="368"/>
+     <line x1="152" y1="0" x2="152" y2="460"/>
+     <line x1="304" y1="0" x2="304" y2="460"/>
+     <line x1="456" y1="0" x2="456" y2="460"/>
+     <line x1="608" y1="0" x2="608" y2="460"/>
+    </g>
+
     <polygon class="map-region calm" data-r="Волинська область" points="116,48 188,38 206,96 158,124 108,104"/>
     <polygon class="map-region calm" data-r="Львівська область" points="108,104 158,124 176,182 132,222 80,190 84,136"/>
     <polygon class="map-region calm" data-r="Рівненська область" points="188,38 254,50 262,116 206,96"/>
@@ -473,29 +494,13 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
     <text class="map-label" data-lbl="Херсонська область" x="454" y="354"></text>
    </svg>
   </div>
-  <div class="map-info-bar">
+  <div class="map-info-bar" id="mapInfoBar">
    <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область або відкрийте контекстне меню регіонів.</span>
   </div>
  </section>
 </main>
 
 <footer id="tFooter">Допоміжний сервіс. Не замінює офіційні оповіщення.</footer>
-
-<div class="modal-backdrop hidden" id="recent5hModal" role="dialog" aria-modal="true" aria-labelledby="recent5hModalTitle">
- <div class="modal-box">
-  <div class="modal-head">
-   <h3 id="recent5hModalTitle">События за последние 5 часов</h3>
-   <button type="button" class="close-x" id="closeRecent5hModalBtn" aria-label="Закрыть">✕</button>
-  </div>
-  <div class="modal-body">
-   <div id="recent5hList"><div class="empty">Загрузка данных...</div></div>
-  </div>
-  <div class="modal-foot">
-   <button type="button" id="clearRecent5h">Очистить</button>
-   <button type="button" class="ok-btn" id="okRecent5hModalBtn">Закрыть</button>
-  </div>
- </div>
-</div>
 
 <div class="modal-backdrop hidden" id="langTerritoryModal" role="dialog" aria-modal="true" aria-labelledby="langTerritoryModalTitle">
  <div class="modal-box">
@@ -605,8 +610,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 const WORKER_URL = "https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 const STORAGE_KEY = "simpleAlertRegions";
 const LANG_KEY = "alertVoiceLanguage";
-const EVENTS_5H_KEY = "alertEvents5h";
-const WINDOW_5H_MS = 5 * 60 * 60 * 1000;
 
 const REGIONS = [
  "Вінницька область","Волинська область","Дніпропетровська область",
@@ -652,10 +655,6 @@ const I18N = {
   subtitle: "Моніторинг тривог та сповіщення",
   langTerritoryBtn: "🌐 выберите язык и территорию",
   langTerritoryTitle: "Выберите язык и территорию",
-  recent5hBtn: "🕒 За 5 часов",
-  recent5hTitle: "Події за останні 5 годин",
-  recent5hEmpty: "За останні 5 годин подій немає",
-  recent5hActivePrefix: "АКТИВНА ТРИВОГА",
   connWait: "Очікування",
   connOnline: "Онлайн",
   connErr: "Помилка мережі",
@@ -676,8 +675,12 @@ const I18N = {
   legAlert: "Тривога",
   legCalm: "Спокійно",
   legMuted: "Вимкнено",
-  mapHint: "Натисніть на область або відкрийте контекстне меню регіонів.",
-  mapInfo: (name, state) => `${name}: ${state}`,
+  mapHint: "Натисніть на область, щоб побачити останню атаку/тривогу та час.",
+  mapInfo: (name, state, lastInfo) => `${name} • ${state} • ${lastInfo}`,
+  lastAttackNone: "остання атака: немає даних",
+  lastAttack: (kind, t) => `остання ${kind}: ${t}`,
+  kindAlert: "тривога",
+  kindClear: "відбій",
   ctxTitle: "Вибір регіонів",
   allOn: "✓ All On",
   allOff: "✕ All Off",
@@ -729,10 +732,6 @@ const I18N = {
   subtitle: "Regional alert monitoring and notifications",
   langTerritoryBtn: "🌐 выберите язык и территорию",
   langTerritoryTitle: "Выберите язык и территорию",
-  recent5hBtn: "🕒 За 5 часов",
-  recent5hTitle: "Events in last 5 hours",
-  recent5hEmpty: "No events in the last 5 hours",
-  recent5hActivePrefix: "ACTIVE ALERT",
   connWait: "Waiting",
   connOnline: "Online",
   connErr: "Network error",
@@ -753,8 +752,12 @@ const I18N = {
   legAlert: "Alert",
   legCalm: "Clear",
   legMuted: "Disabled",
-  mapHint: "Click a region or open the regions context menu.",
-  mapInfo: (name, state) => `${name}: ${state}`,
+  mapHint: "Click a region to see its last alert/attack and time.",
+  mapInfo: (name, state, lastInfo) => `${name} • ${state} • ${lastInfo}`,
+  lastAttackNone: "last attack: no data",
+  lastAttack: (kind, t) => `last ${kind}: ${t}`,
+  kindAlert: "alert",
+  kindClear: "clear",
   ctxTitle: "Select regions",
   allOn: "✓ All On",
   allOff: "✕ All Off",
@@ -806,10 +809,6 @@ const I18N = {
   subtitle: "Мониторинг тревог и уведомления",
   langTerritoryBtn: "🌐 выберите язык и территорию",
   langTerritoryTitle: "Выберите язык и территорию",
-  recent5hBtn: "🕒 За 5 часов",
-  recent5hTitle: "События за последние 5 часов",
-  recent5hEmpty: "Событий за последние 5 часов нет",
-  recent5hActivePrefix: "АКТИВНАЯ ТРЕВОГА",
   connWait: "Ожидание",
   connOnline: "Онлайн",
   connErr: "Ошибка сети",
@@ -830,8 +829,12 @@ const I18N = {
   legAlert: "Тревога",
   legCalm: "Спокойно",
   legMuted: "Выключен",
-  mapHint: "Нажмите на область или откройте контекстное меню регионов.",
-  mapInfo: (name, state) => `${name}: ${state}`,
+  mapHint: "Нажмите на область, чтобы увидеть последнюю атаку/тревогу и время.",
+  mapInfo: (name, state, lastInfo) => `${name} • ${state} • ${lastInfo}`,
+  lastAttackNone: "последняя атака: нет данных",
+  lastAttack: (kind, t) => `последняя ${kind}: ${t}`,
+  kindAlert: "тревога",
+  kindClear: "отбой",
   ctxTitle: "Выбор регионов",
   allOn: "✓ All On",
   allOff: "✕ All Off",
@@ -894,19 +897,12 @@ try {
  if (Array.isArray(saved)) enabled = new Set(saved.filter(r => REGIONS.includes(r)));
 } catch (e) {}
 
-let events5h = [];
-try {
- const savedEv = JSON.parse(localStorage.getItem(EVENTS_5H_KEY) || "[]");
- if (Array.isArray(savedEv)) events5h = savedEv.filter(ev => ev && typeof ev.ts === "number");
-} catch (e) {}
-
-const timing = new Map(REGIONS.map(r => [r, { start: null, end: null }]));
+const timing = new Map(REGIONS.map(r => [r, { start: null, end: null, lastKind: null, lastTs: null }]));
 const modalCards = new Map();
 let focusedRegion = null;
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
-let remoteHistory5h = [];
 let lastModalError = "";
 let lastUpdateMs = null;
 let connState = "wait";
@@ -925,115 +921,27 @@ function parseTs(raw) {
  return Number.isNaN(p) ? null : p;
 }
 
+function setRegionLastEvent(region, kind, ts) {
+ if (!REGIONS.includes(region) || !ts || Number.isNaN(ts)) return;
+ const tm = timing.get(region);
+ if (!tm.lastTs || ts >= tm.lastTs) {
+  tm.lastKind = kind;
+  tm.lastTs = ts;
+ }
+ if (kind === "alert") tm.start = ts;
+ if (kind === "clear") tm.end = ts;
+}
+
+function getRegionLastEventText(region) {
+ const t = tr();
+ const tm = timing.get(region);
+ if (!tm || !tm.lastTs) return t.lastAttackNone;
+ const kindLabel = tm.lastKind === "clear" ? t.kindClear : t.kindAlert;
+ return t.lastAttack(kindLabel, fmtTime(tm.lastTs));
+}
+
 function saveRegions() {
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabled])); } catch (e) {}
-}
-
-function pruneAndSaveEvents5h() {
- const cutoff = Date.now() - WINDOW_5H_MS;
- events5h = events5h.filter(ev => ev.ts >= cutoff).slice(0, 300);
- try { localStorage.setItem(EVENTS_5H_KEY, JSON.stringify(events5h)); } catch (e) {}
-}
-
-function recordEvent5h(text, type = "", ts = Date.now()) {
- events5h.unshift({ ts, text, type });
- pruneAndSaveEvents5h();
- if (!$("recent5hModal").classList.contains("hidden")) renderRecent5hModal();
-}
-
-function ingestWorkerPayload(data) {
- const cutoff = Date.now() - WINDOW_5H_MS;
- const parsedActive = [];
- const seenActive = new Set();
-
- for (const a of (data.alerts || [])) {
-  if (!a || a.alert_type !== "air_raid") continue;
-  const r = String(a.location_title || "").trim();
-  if (!REGIONS.includes(r) || seenActive.has(r)) continue;
-  seenActive.add(r);
-  const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
-  const ms = parseTs(rawTime);
-  parsedActive.push({ name: r, startedAt: ms });
- }
- allApiActive = parsedActive;
-
- const rawHistory = Array.isArray(data.history) ? data.history : (Array.isArray(data.events) ? data.events : []);
- const remoteItems = [];
- for (const ev of rawHistory) {
-  if (!ev) continue;
-  const r = String(ev.location_title || ev.region || "").trim();
-  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.created_at);
-  if (!ts || ts < cutoff) continue;
-  const isClear = String(ev.type || ev.event || ev.alert_type || "").toLowerCase().includes("clear") ||
-                  String(ev.type || ev.event || "").toLowerCase().includes("off");
-  const type = isClear ? "clear" : "alert";
-  const label = REGIONS.includes(r) ? getRegionLabel(r) : (r || "—");
-  const prefix = isClear ? tr().clearPrefix : tr().alertPrefix;
-  remoteItems.push({ ts, type, text: ev.text || `${prefix}: ${label}` });
- }
- remoteHistory5h = remoteItems;
-}
-
-async function fetchRecent5hFromWorker() {
- const t = tr();
- $("recent5hList").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
- try {
-  const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
-  const data = await res.json();
-  ingestWorkerPayload(data);
- } catch (e) {}
- renderRecent5hModal();
-}
-
-function renderRecent5hModal() {
- const t = tr();
- pruneAndSaveEvents5h();
- $("recent5hModalTitle").textContent = t.recent5hTitle;
- $("clearRecent5h").textContent = t.clearLog;
- $("okRecent5hModalBtn").textContent = t.modalClose;
- const box = $("recent5hList");
- box.innerHTML = "";
-
- const cutoff = Date.now() - WINDOW_5H_MS;
- const items = [];
-
- remoteHistory5h.forEach(ev => {
-  if (ev.ts >= cutoff) items.push(ev);
- });
-
- allApiActive.forEach(item => {
-  if (!enabled.has(item.name)) return;
-  if (item.startedAt && item.startedAt >= cutoff) {
-   items.push({
-    ts: item.startedAt,
-    text: `${t.recent5hActivePrefix}: ${getRegionLabel(item.name)}`,
-    type: "alert"
-   });
-  }
- });
-
- events5h.forEach(ev => {
-  if (ev.ts >= cutoff) items.push({ ts: ev.ts, text: ev.text, type: ev.type || "" });
- });
-
- items.sort((a, b) => b.ts - a.ts);
-
- if (!items.length) {
-  box.innerHTML = `<div class="empty">${t.recent5hEmpty}</div>`;
-  return;
- }
-
- items.forEach(it => {
-  const row = document.createElement("div");
-  row.className = "recent-item" + (it.type === "alert" ? " alert" : it.type === "clear" ? " clear" : "");
-  const msg = document.createElement("span");
-  msg.textContent = it.text;
-  const tm = document.createElement("span");
-  tm.className = "recent-time";
-  tm.textContent = fmtTime(it.ts);
-  row.append(msg, tm);
-  box.append(row);
- });
 }
 
 function setLanguage(lang, shouldSpeak = false) {
@@ -1073,7 +981,6 @@ function addLog(text, type = "") {
  row.innerHTML = `<span class="log-time">${fmtTime(Date.now())}</span><span class="${type ? "log-" + type : ""}"></span>`;
  row.lastChild.textContent = text;
  $("log").prepend(row);
- recordEvent5h(text, type, Date.now());
 }
 
 function cancelSpeech() {
@@ -1267,6 +1174,34 @@ function renderAlertsModal() {
  });
 }
 
+function ingestWorkerData(data) {
+ const parsed = [];
+ const seen = new Set();
+ for (const a of (data.alerts || [])) {
+  if (!a || a.alert_type !== "air_raid") continue;
+  const r = String(a.location_title || "").trim();
+  if (!REGIONS.includes(r) || seen.has(r)) continue;
+  seen.add(r);
+  const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
+  const ms = parseTs(rawTime);
+  if (ms) setRegionLastEvent(r, "alert", ms);
+  parsed.push({ name: r, startedAt: ms });
+ }
+ allApiActive = parsed;
+
+ const history = Array.isArray(data.history) ? data.history : (Array.isArray(data.events) ? data.events : []);
+ for (const ev of history) {
+  if (!ev) continue;
+  const r = String(ev.location_title || ev.region || "").trim();
+  if (!REGIONS.includes(r)) continue;
+  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.created_at);
+  if (!ts) continue;
+  const isClear = String(ev.type || ev.event || ev.alert_type || "").toLowerCase().includes("clear") ||
+                  String(ev.type || ev.event || "").toLowerCase().includes("off");
+  setRegionLastEvent(r, isClear ? "clear" : "alert", ts);
+ }
+}
+
 async function loadInitialModalSnapshot() {
  const t = tr();
  lastModalError = "";
@@ -1278,27 +1213,14 @@ async function loadInitialModalSnapshot() {
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
-  ingestWorkerPayload(data);
+  ingestWorkerData(data);
   renderAlertsModal();
+  render();
  } catch (e) {
   lastModalError = tr().modalError;
   renderAlertsModal();
  }
 }
-
-$("openRecent5hBtn").onclick = () => {
- showBackdrop("recent5hModal");
- fetchRecent5hFromWorker();
-};
-$("closeRecent5hModalBtn").onclick = () => hideBackdrop("recent5hModal");
-$("okRecent5hModalBtn").onclick = () => hideBackdrop("recent5hModal");
-$("recent5hModal").onclick = e => { if (e.target === $("recent5hModal")) hideBackdrop("recent5hModal"); };
-$("clearRecent5h").onclick = () => {
- events5h = [];
- remoteHistory5h = [];
- pruneAndSaveEvents5h();
- renderRecent5hModal();
-};
 
 $("openLangTerritoryBtn").onclick = () => {
  $("langTerritoryModalTitle").textContent = tr().langTerritoryTitle;
@@ -1364,7 +1286,6 @@ $("logModal").onclick = e => { if (e.target === $("logModal")) hideBackdrop("log
 document.addEventListener("keydown", e => {
  if (e.key === "Escape") {
   closeContextMenu();
-  hideBackdrop("recent5hModal");
   hideBackdrop("langTerritoryModal");
   hideBackdrop("alertsModal");
   hideBackdrop("allRegionsModal");
@@ -1388,14 +1309,21 @@ function setConnectionView() {
 
 function updateMapInfo() {
  const t = tr();
+ const bar = $("mapInfoBar");
  if (!focusedRegion || !REGIONS.includes(focusedRegion)) {
+  bar.classList.remove("is-alert");
   $("mapSelectedText").textContent = t.mapHint;
+  $("ctxMenuTitle").textContent = t.ctxTitle;
   return;
  }
  const on = enabled.has(focusedRegion);
  const isAlert = on && activeNow.has(focusedRegion);
  const stateLabel = !on ? t.disabledRegion : (isAlert ? t.alertState : t.calmState);
- $("mapSelectedText").textContent = t.mapInfo(getRegionLabel(focusedRegion), stateLabel);
+ const lastInfo = getRegionLastEventText(focusedRegion);
+ const label = getRegionLabel(focusedRegion);
+ bar.classList.toggle("is-alert", isAlert);
+ $("mapSelectedText").textContent = t.mapInfo(label, stateLabel, lastInfo);
+ $("ctxMenuTitle").textContent = `${label} • ${lastInfo}`;
 }
 
 function applyTranslations() {
@@ -1403,10 +1331,6 @@ function applyTranslations() {
  document.documentElement.lang = voiceLang.split("-")[0];
  document.title = t.pageTitle;
  $("openLangTerritoryBtn").textContent = t.langTerritoryBtn;
- $("openRecent5hBtn").textContent = t.recent5hBtn;
- $("recent5hModalTitle").textContent = t.recent5hTitle;
- $("clearRecent5h").textContent = t.clearLog;
- $("okRecent5hModalBtn").textContent = t.modalClose;
  $("langTerritoryModalTitle").textContent = t.langTerritoryTitle;
  $("okLangTerritoryModalBtn").textContent = t.done;
  $("tTitle").textContent = t.title;
@@ -1443,7 +1367,6 @@ function applyTranslations() {
  setConnectionView();
  refreshNotifyStatus();
  if (!$("alertsModal").classList.contains("hidden")) renderAlertsModal();
- if (!$("recent5hModal").classList.contains("hidden")) renderRecent5hModal();
  render();
 }
 
@@ -1646,19 +1569,23 @@ async function poll() {
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
-  ingestWorkerPayload(data);
+  ingestWorkerData(data);
   const next = new Set(allApiActive.map(item => item.name));
   const now = Date.now();
   activeNow = next;
   lastModalError = "";
 
   if (firstLoad) {
-   next.forEach(r => { timing.get(r).start = now; });
+   next.forEach(r => {
+    const tm = timing.get(r);
+    if (!tm.start) tm.start = now;
+    if (!tm.lastTs) { tm.lastKind = "alert"; tm.lastTs = now; }
+   });
    firstLoad = false;
   } else {
    next.forEach(r => {
     if (!prevActive.has(r)) {
-     timing.get(r).start = now;
+     setRegionLastEvent(r, "alert", now);
      if (enabled.has(r)) {
       const regLabel = getRegionLabel(r);
       addLog(`${t.alertPrefix}: ${regLabel} (${fmtTime(now)})`, "alert");
@@ -1669,7 +1596,7 @@ async function poll() {
    });
    prevActive.forEach(r => {
     if (!next.has(r)) {
-     timing.get(r).end = now;
+     setRegionLastEvent(r, "clear", now);
      if (enabled.has(r)) {
       const regLabel = getRegionLabel(r);
       addLog(`${t.clearPrefix}: ${regLabel} (${fmtTime(now)})`, "clear");
@@ -1719,7 +1646,6 @@ $("stop").onclick = () => {
  render();
 };
 
-pruneAndSaveEvents5h();
 applyTranslations();
 loadInitialModalSnapshot();
 </script>
