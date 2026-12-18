@@ -136,11 +136,11 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  background:linear-gradient(135deg,#f25c6b,#be3343);
  box-shadow:0 8px 20px rgba(242,92,107,.24)
 }
-#openSettingsMenu,#openModalBtn,#openAllRegionsBtn,#openVoiceModalBtn,#openLogModalBtn{
+#openSettingsMenu,#openModalBtn,#openAllRegionsBtn,#openVoiceModalBtn,#openLogModalBtn,#openLast5hBtn{
  background:linear-gradient(135deg,#2e4263,#21314b);
  border:1px solid var(--border)
 }
-#openSettingsMenu:hover,#openModalBtn:hover,#openAllRegionsBtn:hover,#openVoiceModalBtn:hover,#openLogModalBtn:hover{
+#openSettingsMenu:hover,#openModalBtn:hover,#openAllRegionsBtn:hover,#openVoiceModalBtn:hover,#openLogModalBtn:hover,#openLast5hBtn:hover{
  border-color:var(--border-strong)
 }
 #testVoice{background:linear-gradient(135deg,#3a5b8c,#294269)}
@@ -252,6 +252,12 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 }
 .map-label.alert-text{fill:#ffe5e8}
 .map-label.muted-text{fill:#b0c0d8;opacity:.84}
+.map-time{
+ font-size:8.8px;font-weight:800;fill:#ffd6da;
+ text-anchor:middle;dominant-baseline:central;
+ pointer-events:none;
+ paint-order:stroke;stroke:rgba(48,8,16,.96);stroke-width:3.2px;stroke-linejoin:round
+}
 .map-info-bar{
  margin-top:10px;padding:12px 15px;border-radius:13px;
  background:linear-gradient(135deg,rgba(18,30,54,.92),rgba(11,19,36,.94));
@@ -284,6 +290,19 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  background:linear-gradient(135deg,rgba(116,35,49,.78),rgba(74,21,33,.88));
  border:1px solid rgba(255,114,128,.45);
  font-size:13px;font-weight:700
+}
+.history-item{
+ padding:11px 14px;border-radius:12px;
+ background:rgba(22,35,58,.86);border:1px solid var(--border);
+ font-size:12.5px;line-height:1.45
+}
+.history-item.is-alert{
+ border-color:rgba(255,114,128,.45);
+ background:linear-gradient(135deg,rgba(98,31,44,.75),rgba(55,19,29,.88))
+}
+.history-item.is-clear{
+ border-color:rgba(82,229,168,.38);
+ background:linear-gradient(135deg,rgba(20,76,58,.62),rgba(13,44,36,.84))
 }
 .empty{
  padding:15px;border-radius:12px;
@@ -385,6 +404,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    <button id="openSettingsMenu" type="button">⚙️ Регіони</button>
    <button id="openModalBtn" type="button">📋 Тривоги</button>
    <button id="openAllRegionsBtn" type="button">🗺️ Усі регіони</button>
+   <button id="openLast5hBtn" type="button">🕒 За 5 годин</button>
    <button id="openVoiceModalBtn" type="button">🔊 Голос і сповіщення</button>
    <button id="openLogModalBtn" type="button">📜 Журнал</button>
   </div>
@@ -467,35 +487,35 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
     <polygon class="map-region calm" data-r="Херсонська область" points="420,338 460,300 486,340 532,364 422,374 372,360"/>
     <circle class="map-region calm" data-r="м. Київ" cx="366" cy="96" r="14"/>
 
-    <text class="map-label" data-lbl="Волинська область" x="157" y="82"></text>
-    <text class="map-label" data-lbl="Львівська область" x="128" y="164"></text>
-    <text class="map-label" data-lbl="Рівненська область" x="223" y="78"></text>
-    <text class="map-label" data-lbl="Тернопільська область" x="190" y="142"></text>
-    <text class="map-label" data-lbl="Івано-Франківська область" x="164" y="220"></text>
-    <text class="map-label" data-lbl="Закарпатська область" x="98" y="212"></text>
-    <text class="map-label" data-lbl="Чернівецька область" x="198" y="250"></text>
-    <text class="map-label" data-lbl="Хмельницька область" x="234" y="146"></text>
+    <text class="map-label" data-lbl="Волинська область" x="157" y="79"></text><text class="map-time" data-time="Волинська область" x="157" y="93"></text>
+    <text class="map-label" data-lbl="Львівська область" x="128" y="161"></text><text class="map-time" data-time="Львівська область" x="128" y="175"></text>
+    <text class="map-label" data-lbl="Рівненська область" x="223" y="75"></text><text class="map-time" data-time="Рівненська область" x="223" y="89"></text>
+    <text class="map-label" data-lbl="Тернопільська область" x="190" y="139"></text><text class="map-time" data-time="Тернопільська область" x="190" y="153"></text>
+    <text class="map-label" data-lbl="Івано-Франківська область" x="164" y="217"></text><text class="map-time" data-time="Івано-Франківська область" x="164" y="231"></text>
+    <text class="map-label" data-lbl="Закарпатська область" x="98" y="209"></text><text class="map-time" data-time="Закарпатська область" x="98" y="223"></text>
+    <text class="map-label" data-lbl="Чернівецька область" x="198" y="247"></text><text class="map-time" data-time="Чернівецька область" x="198" y="261"></text>
+    <text class="map-label" data-lbl="Хмельницька область" x="234" y="143"></text><text class="map-time" data-time="Хмельницька область" x="234" y="157"></text>
 
-    <text class="map-label" data-lbl="Житомирська область" x="294" y="86"></text>
-    <text class="map-label" data-lbl="Київська область" x="372" y="124"></text>
-    <text class="map-label" data-lbl="м. Київ" x="366" y="74"></text>
-    <text class="map-label" data-lbl="Чернігівська область" x="444" y="92"></text>
-    <text class="map-label" data-lbl="Сумська область" x="528" y="98"></text>
-    <text class="map-label" data-lbl="Вінницька область" x="294" y="166"></text>
-    <text class="map-label" data-lbl="Черкаська область" x="378" y="174"></text>
-    <text class="map-label" data-lbl="Кіровоградська область" x="394" y="232"></text>
-    <text class="map-label" data-lbl="Полтавська область" x="462" y="172"></text>
+    <text class="map-label" data-lbl="Житомирська область" x="294" y="83"></text><text class="map-time" data-time="Житомирська область" x="294" y="97"></text>
+    <text class="map-label" data-lbl="Київська область" x="372" y="121"></text><text class="map-time" data-time="Київська область" x="372" y="135"></text>
+    <text class="map-label" data-lbl="м. Київ" x="366" y="71"></text><text class="map-time" data-time="м. Київ" x="366" y="85"></text>
+    <text class="map-label" data-lbl="Чернігівська область" x="444" y="89"></text><text class="map-time" data-time="Чернігівська область" x="444" y="103"></text>
+    <text class="map-label" data-lbl="Сумська область" x="528" y="95"></text><text class="map-time" data-time="Сумська область" x="528" y="109"></text>
+    <text class="map-label" data-lbl="Вінницька область" x="294" y="163"></text><text class="map-time" data-time="Вінницька область" x="294" y="177"></text>
+    <text class="map-label" data-lbl="Черкаська область" x="378" y="171"></text><text class="map-time" data-time="Черкаська область" x="378" y="185"></text>
+    <text class="map-label" data-lbl="Кіровоградська область" x="394" y="229"></text><text class="map-time" data-time="Кіровоградська область" x="394" y="243"></text>
+    <text class="map-label" data-lbl="Полтавська область" x="462" y="169"></text><text class="map-time" data-time="Полтавська область" x="462" y="183"></text>
 
-    <text class="map-label" data-lbl="Харківська область" x="604" y="186"></text>
-    <text class="map-label" data-lbl="Дніпропетровська область" x="514" y="242"></text>
-    <text class="map-label" data-lbl="Запорізька область" x="524" y="314"></text>
-    <text class="map-label" data-lbl="Миколаївська область" x="406" y="298"></text>
-    <text class="map-label" data-lbl="Одеська область" x="292" y="308"></text>
-    <text class="map-label" data-lbl="Херсонська область" x="454" y="354"></text>
+    <text class="map-label" data-lbl="Харківська область" x="604" y="183"></text><text class="map-time" data-time="Харківська область" x="604" y="197"></text>
+    <text class="map-label" data-lbl="Дніпропетровська область" x="514" y="239"></text><text class="map-time" data-time="Дніпропетровська область" x="514" y="253"></text>
+    <text class="map-label" data-lbl="Запорізька область" x="524" y="311"></text><text class="map-time" data-time="Запорізька область" x="524" y="325"></text>
+    <text class="map-label" data-lbl="Миколаївська область" x="406" y="295"></text><text class="map-time" data-time="Миколаївська область" x="406" y="309"></text>
+    <text class="map-label" data-lbl="Одеська область" x="292" y="305"></text><text class="map-time" data-time="Одеська область" x="292" y="319"></text>
+    <text class="map-label" data-lbl="Херсонська область" x="454" y="351"></text><text class="map-time" data-time="Херсонська область" x="454" y="365"></text>
    </svg>
   </div>
   <div class="map-info-bar" id="mapInfoBar">
-   <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область або відкрийте контекстне меню регіонів.</span>
+   <span id="mapSelectedText" class="hint" style="margin:0">Натисніть на область, щоб побачити останню атаку/тривогу та час.</span>
   </div>
  </section>
 </main>
@@ -568,6 +588,21 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
+<div class="modal-backdrop hidden" id="last5hModal" role="dialog" aria-modal="true" aria-labelledby="last5hModalTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3 id="last5hModalTitle">За 5 годин</h3>
+   <button type="button" class="close-x" id="closeLast5hModalBtn" aria-label="Закрити">✕</button>
+  </div>
+  <div class="modal-body" id="last5hModalBody">
+   <div class="empty">Завантаження даних...</div>
+  </div>
+  <div class="modal-foot modal-foot-end">
+   <button type="button" class="ok-btn" id="okLast5hModalBtn">Закрити</button>
+  </div>
+ </div>
+</div>
+
 <div class="modal-backdrop hidden" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -610,6 +645,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 const WORKER_URL = "https://air-alerts-ua.andrejs-g-sarins.workers.dev/";
 const STORAGE_KEY = "simpleAlertRegions";
 const LANG_KEY = "alertVoiceLanguage";
+const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 
 const REGIONS = [
  "Вінницька область","Волинська область","Дніпропетровська область",
@@ -669,8 +705,11 @@ const I18N = {
   openSettings: "⚙️ Регіони",
   openModal: "📋 Тривоги",
   openAllRegions: "🗺️ Усі регіони",
+  openLast5h: "🕒 За 5 годин",
   openVoiceModal: "🔊 Голос і сповіщення",
   openLog: "📜 Журнал",
+  last5hTitle: "Події за останні 5 годин",
+  last5hEmpty: "За останні 5 годин записів не знайдено",
   mapTitle: "Карта регіонів",
   legAlert: "Тривога",
   legCalm: "Спокійно",
@@ -746,8 +785,11 @@ const I18N = {
   openSettings: "⚙️ Regions",
   openModal: "📋 Alerts",
   openAllRegions: "🗺️ All regions",
+  openLast5h: "🕒 Last 5h",
   openVoiceModal: "🔊 Voice & alerts",
   openLog: "📜 Log",
+  last5hTitle: "Events from the last 5 hours",
+  last5hEmpty: "No events found in the last 5 hours",
   mapTitle: "Regions map",
   legAlert: "Alert",
   legCalm: "Clear",
@@ -815,7 +857,7 @@ const I18N = {
   connStopped: "Остановлено",
   statusStopped: "МОНИТОРИНГ ОСТАНОВЛЕН",
   statusAlert: n => `ТРЕВОГА В РЕГИОНАХ: ${n}`,
-  statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ",
+  statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРИВОГ НЕТ",
   updated: t => `Последнее обновление: ${t}`,
   control: "Управление",
   start: "▶ Старт",
@@ -823,8 +865,11 @@ const I18N = {
   openSettings: "⚙️ Регионы",
   openModal: "📋 Тревоги",
   openAllRegions: "🗺️ Все регионы",
+  openLast5h: "🕒 За 5 часов",
   openVoiceModal: "🔊 Голос и уведомления",
   openLog: "📜 Журнал",
+  last5hTitle: "События за последние 5 часов",
+  last5hEmpty: "За последние 5 часов записей не найдено",
   mapTitle: "Карта регионов",
   legAlert: "Тревога",
   legCalm: "Спокойно",
@@ -903,6 +948,7 @@ let focusedRegion = null;
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
+let events5h = [];
 let lastModalError = "";
 let lastUpdateMs = null;
 let connState = "wait";
@@ -928,8 +974,12 @@ function setRegionLastEvent(region, kind, ts) {
   tm.lastKind = kind;
   tm.lastTs = ts;
  }
- if (kind === "alert") tm.start = ts;
- if (kind === "clear") tm.end = ts;
+ if (kind === "alert") {
+  if (!tm.start || ts >= tm.start) tm.start = ts;
+ }
+ if (kind === "clear") {
+  if (!tm.end || ts >= tm.end) tm.end = ts;
+ }
 }
 
 function getRegionLastEventText(region) {
@@ -973,12 +1023,17 @@ function fmtTime(ms) {
  return ms ? new Date(ms).toLocaleTimeString(voiceLang) : "—";
 }
 
-function addLog(text, type = "") {
+function fmtShortTime(ms) {
+ if (!ms) return "";
+ return new Date(ms).toLocaleTimeString(voiceLang, { hour: "2-digit", minute: "2-digit" });
+}
+
+function addLog(text, type = "", ts = null) {
  const empty = $("log").querySelector(".empty");
  if (empty) empty.remove();
  const row = document.createElement("div");
  row.className = "log-row";
- row.innerHTML = `<span class="log-time">${fmtTime(Date.now())}</span><span class="${type ? "log-" + type : ""}"></span>`;
+ row.innerHTML = `<span class="log-time">${fmtTime(ts || Date.now())}</span><span class="${type ? "log-" + type : ""}"></span>`;
  row.lastChild.textContent = text;
  $("log").prepend(row);
 }
@@ -1174,32 +1229,96 @@ function renderAlertsModal() {
  });
 }
 
+function renderLast5hModal() {
+ const t = tr();
+ $("last5hModalTitle").textContent = t.last5hTitle;
+ $("okLast5hModalBtn").textContent = t.modalClose;
+ const body = $("last5hModalBody");
+ body.innerHTML = "";
+
+ const cutoff = Date.now() - FIVE_HOURS_MS;
+ const items = events5h.filter(ev => !ev.ts || ev.ts >= cutoff);
+ if (!items.length) {
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = t.last5hEmpty;
+  body.append(empty);
+  return;
+ }
+
+ items.forEach(ev => {
+  const row = document.createElement("div");
+  row.className = `history-item ${ev.kind === "clear" ? "is-clear" : "is-alert"}`;
+  const prefix = ev.kind === "clear" ? t.clearPrefix : t.alertPrefix;
+  const label = getRegionLabel(ev.region);
+  const timeStr = ev.ts ? fmtTime(ev.ts) : "—";
+  const extra = ev.detail ? ` • ${ev.detail}` : "";
+  row.textContent = `${timeStr} • ${prefix}: ${label}${extra}`;
+  body.append(row);
+ });
+}
+
 function ingestWorkerData(data) {
+ const now = Date.now();
+ const cutoff = now - FIVE_HOURS_MS;
  const parsed = [];
  const seen = new Set();
- for (const a of (data.alerts || [])) {
-  if (!a || a.alert_type !== "air_raid") continue;
-  const r = String(a.location_title || "").trim();
+ const rawAlerts = Array.isArray(data.alerts) ? data.alerts : [];
+
+ for (const a of rawAlerts) {
+  if (!a || (a.alert_type && a.alert_type !== "air_raid")) continue;
+  const r = String(a.location_title || a.region || "").trim();
   if (!REGIONS.includes(r) || seen.has(r)) continue;
   seen.add(r);
-  const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
+  const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || a.timestamp || null;
   const ms = parseTs(rawTime);
-  if (ms) setRegionLastEvent(r, "alert", ms);
+  if (ms) {
+   timing.get(r).start = ms;
+   setRegionLastEvent(r, "alert", ms);
+  }
   parsed.push({ name: r, startedAt: ms });
  }
  allApiActive = parsed;
+ activeNow = new Set(parsed.map(x => x.name));
+ prevActive = new Set(activeNow);
 
- const history = Array.isArray(data.history) ? data.history : (Array.isArray(data.events) ? data.events : []);
- for (const ev of history) {
+ const historySources = [
+  ...(Array.isArray(data.history) ? data.history : []),
+  ...(Array.isArray(data.events) ? data.events : []),
+  ...(Array.isArray(data.alerts_5h) ? data.alerts_5h : []),
+  ...(Array.isArray(data.last_5h) ? data.last_5h : [])
+ ];
+
+ const collected = [];
+ for (const ev of historySources) {
   if (!ev) continue;
   const r = String(ev.location_title || ev.region || "").trim();
   if (!REGIONS.includes(r)) continue;
-  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.created_at);
-  if (!ts) continue;
-  const isClear = String(ev.type || ev.event || ev.alert_type || "").toLowerCase().includes("clear") ||
-                  String(ev.type || ev.event || "").toLowerCase().includes("off");
-  setRegionLastEvent(r, isClear ? "clear" : "alert", ts);
+  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.start_time || ev.ended_at || ev.created_at);
+  const kindRaw = String(ev.type || ev.event || ev.status || ev.alert_type || "").toLowerCase();
+  const isClear = kindRaw.includes("clear") || kindRaw.includes("off") || kindRaw.includes("end");
+  const kind = isClear ? "clear" : "alert";
+  if (ts) setRegionLastEvent(r, kind, ts);
+  if (!ts || ts >= cutoff) {
+   collected.push({
+    region: r,
+    kind,
+    ts,
+    detail: ev.alert_type && ev.alert_type !== "air_raid" ? String(ev.alert_type) : ""
+   });
+  }
  }
+
+ if (!collected.length && parsed.length) {
+  parsed.forEach(p => {
+   if (!p.startedAt || p.startedAt >= cutoff) {
+    collected.push({ region: p.name, kind: "alert", ts: p.startedAt, detail: "" });
+   }
+  });
+ }
+
+ collected.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+ events5h = collected;
 }
 
 async function loadInitialModalSnapshot() {
@@ -1211,12 +1330,33 @@ async function loadInitialModalSnapshot() {
  showBackdrop("alertsModal");
 
  try {
-  const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
-  const data = await res.json();
+  let data = null;
+  for (const url of [
+   `${WORKER_URL}?window=5h&hours=5&t=${Date.now()}`,
+   `${WORKER_URL}?t=${Date.now()}`
+  ]) {
+   const res = await fetch(url, { cache: "no-store" });
+   if (!res.ok) continue;
+   const json = await res.json();
+   data = json;
+   if (Array.isArray(json.history) || Array.isArray(json.events) || Array.isArray(json.alerts_5h)) break;
+  }
+  if (!data) throw new Error("No data");
   ingestWorkerData(data);
+  lastUpdateMs = Date.now();
+  connState = "online";
+  $("updated").textContent = t.updated(fmtTime(lastUpdateMs));
+  setConnectionView();
+  events5h.slice().reverse().forEach(ev => {
+   const prefix = ev.kind === "clear" ? t.clearPrefix : t.alertPrefix;
+   addLog(`5h • ${prefix}: ${getRegionLabel(ev.region)} (${fmtTime(ev.ts)})`, ev.kind, ev.ts);
+  });
   renderAlertsModal();
+  renderLast5hModal();
   render();
  } catch (e) {
+  connState = "error";
+  setConnectionView();
   lastModalError = tr().modalError;
   renderAlertsModal();
  }
@@ -1263,6 +1403,11 @@ $("closeAllRegionsModalBtn").onclick = () => hideBackdrop("allRegionsModal");
 $("okAllRegionsModalBtn").onclick = () => hideBackdrop("allRegionsModal");
 $("allRegionsModal").onclick = e => { if (e.target === $("allRegionsModal")) hideBackdrop("allRegionsModal"); };
 
+$("openLast5hBtn").onclick = () => { renderLast5hModal(); showBackdrop("last5hModal"); };
+$("closeLast5hModalBtn").onclick = () => hideBackdrop("last5hModal");
+$("okLast5hModalBtn").onclick = () => hideBackdrop("last5hModal");
+$("last5hModal").onclick = e => { if (e.target === $("last5hModal")) hideBackdrop("last5hModal"); };
+
 $("openVoiceModalBtn").onclick = () => {
  $("voiceModalTitle").textContent = tr().voiceNotify;
  $("okVoiceModalBtn").textContent = tr().done;
@@ -1289,6 +1434,7 @@ document.addEventListener("keydown", e => {
   hideBackdrop("langTerritoryModal");
   hideBackdrop("alertsModal");
   hideBackdrop("allRegionsModal");
+  hideBackdrop("last5hModal");
   hideBackdrop("voiceModal");
   hideBackdrop("logModal");
  }
@@ -1341,8 +1487,11 @@ function applyTranslations() {
  $("openSettingsMenu").textContent = t.openSettings;
  $("openModalBtn").textContent = t.openModal;
  $("openAllRegionsBtn").textContent = t.openAllRegions;
+ $("openLast5hBtn").textContent = t.openLast5h;
  $("openVoiceModalBtn").textContent = t.openVoiceModal;
  $("openLogModalBtn").textContent = t.openLog;
+ $("last5hModalTitle").textContent = t.last5hTitle;
+ $("okLast5hModalBtn").textContent = t.modalClose;
  $("tMapTitle").textContent = t.mapTitle;
  $("tLegAlert").textContent = t.legAlert;
  $("tLegCalm").textContent = t.legCalm;
@@ -1367,6 +1516,7 @@ function applyTranslations() {
  setConnectionView();
  refreshNotifyStatus();
  if (!$("alertsModal").classList.contains("hidden")) renderAlertsModal();
+ if (!$("last5hModal").classList.contains("hidden")) renderLast5hModal();
  render();
 }
 
@@ -1426,6 +1576,12 @@ function render() {
    if (!on) lbl.classList.add("muted-text");
    else if (isAlert) lbl.classList.add("alert-text");
   }
+
+  const tmEl = $("uaMap").querySelector(`[data-time="${CSS.escape(r)}"]`);
+  if (tmEl) {
+   const startTs = isAlert ? (tm.start || tm.lastTs) : null;
+   tmEl.textContent = startTs ? fmtShortTime(startTs) : "";
+  }
  });
 
  updateMapInfo();
@@ -1444,6 +1600,7 @@ function render() {
  }
 
  if (!$("alertsModal").classList.contains("hidden")) renderAlertsModal();
+ if (!$("last5hModal").classList.contains("hidden")) renderLast5hModal();
 }
 
 REGIONS.forEach(r => {
@@ -1567,8 +1724,9 @@ async function poll() {
  if (!running) return;
  const t = tr();
  try {
-  const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`${WORKER_URL}?window=5h&hours=5&t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
+  const prevSnapshot = new Set(prevActive);
   ingestWorkerData(data);
   const next = new Set(allApiActive.map(item => item.name));
   const now = Date.now();
@@ -1584,7 +1742,7 @@ async function poll() {
    firstLoad = false;
   } else {
    next.forEach(r => {
-    if (!prevActive.has(r)) {
+    if (!prevSnapshot.has(r)) {
      setRegionLastEvent(r, "alert", now);
      if (enabled.has(r)) {
       const regLabel = getRegionLabel(r);
@@ -1594,7 +1752,7 @@ async function poll() {
      }
     }
    });
-   prevActive.forEach(r => {
+   prevSnapshot.forEach(r => {
     if (!next.has(r)) {
      setRegionLastEvent(r, "clear", now);
      if (enabled.has(r)) {
@@ -1625,7 +1783,6 @@ $("start").onclick = async () => {
  if (running) return;
  running = true;
  firstLoad = true;
- prevActive.clear();
  addLog(t.startLog);
  poll();
  timer = setInterval(poll, 30000);
