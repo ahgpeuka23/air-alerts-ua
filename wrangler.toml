@@ -1,0 +1,13 @@
+name = "air-alerts-ua"
+main = "src/worker.js"
+compatibility_date = "2026-06-01"
+
+[triggers]
+crons = ["*/1 * * * *"]
+
+[[kv_namespaces]]
+binding = "ALERTS_KV"
+id = "ЗАМЕНИ_НА_KV_NAMESPACE_ID"
+
+[vars]
+VAPID_SUBJECT = "mailto:admin@example.com"
