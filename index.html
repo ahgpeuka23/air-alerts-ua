@@ -198,7 +198,6 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  color:#fff;border-color:#ff8f9b
 }
 
-/* Премиальная интерактивная карта регионов */
 .map-head{
  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
  margin-bottom:12px
@@ -732,7 +731,7 @@ const I18N = {
   done: "Готово",
   notifyPrompt: "Натисніть «Сповіщення».",
   notifyUnsupported: "Браузер не підтримує сповіщення.",
-  notifySwOk: "Сповіщення підключено (Service Worker активний).",
+  notifySwOk: "Сповіщення та Web Push підключено.",
   notifyBrowserOk: "Сповіщення дозволено у браузері.",
   notifyDenied: "Сповіщення заблоковано в налаштуваннях браузера.",
   allRegions: "Усі регіони",
@@ -812,7 +811,7 @@ const I18N = {
   done: "Done",
   notifyPrompt: "Click “Notify”.",
   notifyUnsupported: "Browser does not support notifications.",
-  notifySwOk: "Notifications enabled (Service Worker active).",
+  notifySwOk: "Notifications & Web Push enabled.",
   notifyBrowserOk: "Notifications allowed in browser.",
   notifyDenied: "Notifications blocked in browser settings.",
   allRegions: "All regions",
@@ -857,7 +856,7 @@ const I18N = {
   connStopped: "Остановлено",
   statusStopped: "МОНИТОРИНГ ОСТАНОВЛЕН",
   statusAlert: n => `ТРЕВОГА В РЕГИОНАХ: ${n}`,
-  statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРИВОГ НЕТ",
+  statusNormal: "В ВЫБРАННЫХ РЕГИОНАХ ТРЕВОГ НЕТ",
   updated: t => `Последнее обновление: ${t}`,
   control: "Управление",
   start: "▶ Старт",
@@ -892,7 +891,7 @@ const I18N = {
   done: "Готово",
   notifyPrompt: "Нажмите «Уведомления».",
   notifyUnsupported: "Браузер не поддерживает уведомления.",
-  notifySwOk: "Уведомления подключены (Service Worker активен).",
+  notifySwOk: "Уведомления и Web Push подключены.",
   notifyBrowserOk: "Уведомления разрешены в браузере.",
   notifyDenied: "Уведомления заблокированы в настройках браузера.",
   allRegions: "Все регионы",
@@ -957,6 +956,7 @@ let firstLoad = true;
 let timer = null;
 let swReg = null;
 let lastVoiceDiag = "";
+let latestVapidKey = "";
 
 function parseTs(raw) {
  if (!raw) return null;
@@ -974,12 +974,8 @@ function setRegionLastEvent(region, kind, ts) {
   tm.lastKind = kind;
   tm.lastTs = ts;
  }
- if (kind === "alert") {
-  if (!tm.start || ts >= tm.start) tm.start = ts;
- }
- if (kind === "clear") {
-  if (!tm.end || ts >= tm.end) tm.end = ts;
- }
+ if (kind === "alert" && (!tm.start || ts >= tm.start)) tm.start = ts;
+ if (kind === "clear" && (!tm.end || ts >= tm.end)) tm.end = ts;
 }
 
 function getRegionLastEventText(region) {
@@ -992,6 +988,7 @@ function getRegionLastEventText(region) {
 
 function saveRegions() {
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabled])); } catch (e) {}
+ syncPushSubscription(latestVapidKey).catch(() => {});
 }
 
 function setLanguage(lang, shouldSpeak = false) {
@@ -1001,6 +998,7 @@ function setLanguage(lang, shouldSpeak = false) {
  document.querySelectorAll(".flag-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === voiceLang));
  document.querySelectorAll(".picker-lang-btn").forEach(b => b.classList.toggle("selected", b.dataset.pickerLang === voiceLang));
  applyTranslations();
+ syncPushSubscription(latestVapidKey).catch(() => {});
  if (shouldSpeak) speak(tr().langSelectedVoice, voiceLang);
 }
 
@@ -1060,14 +1058,12 @@ function pickVoiceForLang(targetLang, voices) {
 function resolveSpeechTarget(requestedLang, voices) {
  const direct = pickVoiceForLang(requestedLang, voices);
  if (direct) return direct;
-
  if (requestedLang.toLowerCase().startsWith("uk")) {
   const ruFallback = pickVoiceForLang("ru-RU", voices);
   if (ruFallback) return { ...ruFallback, fallback: true };
   const enFallback = pickVoiceForLang("en-US", voices);
   if (enFallback) return { ...enFallback, fallback: true };
  }
-
  return { voice: null, lang: requestedLang, fallback: false };
 }
 
@@ -1079,9 +1075,7 @@ function updateVoiceDiag(requestedLang, resolved) {
  } else {
   lastVoiceDiag = `Голос для ${requestedLang} у списку браузера не знайдено`;
  }
- if (!$("voiceModal").classList.contains("hidden")) {
-  refreshNotifyStatus();
- }
+ if (!$("voiceModal").classList.contains("hidden")) refreshNotifyStatus();
 }
 
 function speak(text, langOverride = null) {
@@ -1092,7 +1086,6 @@ function speak(text, langOverride = null) {
   const voices = speechSynthesis.getVoices() || [];
   const resolved = resolveSpeechTarget(requestedLang, voices);
   updateVoiceDiag(requestedLang, resolved);
-
   const u = new SpeechSynthesisUtterance(text);
   u.lang = resolved.lang;
   u.rate = 0.95;
@@ -1109,18 +1102,61 @@ if ("speechSynthesis" in window && typeof speechSynthesis.addEventListener === "
  });
 }
 
+function urlBase64ToUint8Array(base64String) {
+ const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+ const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+ const raw = atob(base64);
+ const out = new Uint8Array(raw.length);
+ for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+ return out;
+}
+
+async function syncPushSubscription(vapidPublicKey) {
+ if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+ if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+ const reg = swReg || (await navigator.serviceWorker.ready);
+ swReg = reg;
+
+ let sub = await reg.pushManager.getSubscription();
+ if (!sub && vapidPublicKey) {
+  sub = await reg.pushManager.subscribe({
+   userVisibleOnly: true,
+   applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+  });
+ }
+ if (!sub) return;
+
+ await fetch(`${WORKER_URL.replace(/\/$/, "")}/subscribe`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+   subscription: sub.toJSON(),
+   regions: [...enabled],
+   lang: voiceLang
+  })
+ });
+}
+
+if ("serviceWorker" in navigator) {
+ navigator.serviceWorker.addEventListener("message", event => {
+  if (event.data && event.data.type === "SPEAK_ALERT") {
+   const { region, kind } = event.data.payload || {};
+   if (!region) return;
+   const t = tr();
+   const label = getRegionLabel(region);
+   speak(kind === "clear" ? t.voiceClear(label) : t.voiceAlert(label));
+  }
+ });
+}
+
 function refreshNotifyStatus() {
  const t = tr();
  let base = "";
- if (!("Notification" in window)) {
-  base = t.notifyUnsupported;
- } else if (Notification.permission === "granted") {
-  base = swReg ? t.notifySwOk : t.notifyBrowserOk;
- } else if (Notification.permission === "denied") {
-  base = t.notifyDenied;
- } else {
-  base = t.notifyPrompt;
- }
+ if (!("Notification" in window)) base = t.notifyUnsupported;
+ else if (Notification.permission === "granted") base = swReg ? t.notifySwOk : t.notifyBrowserOk;
+ else if (Notification.permission === "denied") base = t.notifyDenied;
+ else base = t.notifyPrompt;
  $("notifyStatus").textContent = lastVoiceDiag ? `${base} • ${lastVoiceDiag}` : base;
 }
 
@@ -1135,13 +1171,17 @@ async function setupNotifications() {
  if (Notification.permission === "default") {
   await Notification.requestPermission();
  }
+ if (Notification.permission === "granted") {
+  await syncPushSubscription(latestVapidKey).catch(() => {});
+ }
  refreshNotifyStatus();
  return Notification.permission === "granted";
 }
 
 if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
- navigator.serviceWorker.register("./sw.js").then(r => {
+ navigator.serviceWorker.register("./sw.js").then(async r => {
   swReg = r;
+  await syncPushSubscription(latestVapidKey).catch(() => {});
   refreshNotifyStatus();
  }).catch(() => {});
 }
@@ -1191,9 +1231,7 @@ function openContextMenu(opts = {}) {
  }
 }
 
-function closeContextMenu() {
- $("regionContextMenu").classList.add("hidden");
-}
+function closeContextMenu() { $("regionContextMenu").classList.add("hidden"); }
 
 function renderAlertsModal() {
  const t = tr();
@@ -1259,6 +1297,14 @@ function renderLast5hModal() {
 }
 
 function ingestWorkerData(data) {
+ if (data && typeof data.vapidPublicKey === "string" && data.vapidPublicKey) {
+  const changed = data.vapidPublicKey !== latestVapidKey;
+  latestVapidKey = data.vapidPublicKey;
+  if (changed && "Notification" in window && Notification.permission === "granted") {
+   syncPushSubscription(latestVapidKey).catch(() => {});
+  }
+ }
+
  const now = Date.now();
  const cutoff = now - FIVE_HOURS_MS;
  const parsed = [];
@@ -1294,8 +1340,8 @@ function ingestWorkerData(data) {
   if (!ev) continue;
   const r = String(ev.location_title || ev.region || "").trim();
   if (!REGIONS.includes(r)) continue;
-  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.start_time || ev.ended_at || ev.created_at);
-  const kindRaw = String(ev.type || ev.event || ev.status || ev.alert_type || "").toLowerCase();
+  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.start_time || ev.ended_at || ev.created_at || ev.ts);
+  const kindRaw = String(ev.type || ev.event || ev.status || ev.kind || ev.alert_type || "").toLowerCase();
   const isClear = kindRaw.includes("clear") || kindRaw.includes("off") || kindRaw.includes("end");
   const kind = isClear ? "clear" : "alert";
   if (ts) setRegionLastEvent(r, kind, ts);
@@ -1372,14 +1418,8 @@ $("closeLangTerritoryModalBtn").onclick = () => hideBackdrop("langTerritoryModal
 $("okLangTerritoryModalBtn").onclick = () => hideBackdrop("langTerritoryModal");
 $("langTerritoryModal").onclick = e => { if (e.target === $("langTerritoryModal")) hideBackdrop("langTerritoryModal"); };
 
-$("openSettingsMenu").onclick = e => {
- e.stopPropagation();
- openContextMenu({ anchor: $("openSettingsMenu") });
-};
-$("closeCtxMenuBtn").onclick = e => {
- e.stopPropagation();
- closeContextMenu();
-};
+$("openSettingsMenu").onclick = e => { e.stopPropagation(); openContextMenu({ anchor: $("openSettingsMenu") }); };
+$("closeCtxMenuBtn").onclick = e => { e.stopPropagation(); closeContextMenu(); };
 $("regionContextMenu").onclick = e => e.stopPropagation();
 
 document.addEventListener("click", e => {
@@ -1607,33 +1647,18 @@ REGIONS.forEach(r => {
  const pickRow = document.createElement("div");
  pickRow.className = "ctx-item";
  pickRow.dataset.pickR = r;
-
  const pickName = document.createElement("span");
  pickName.className = "ctx-reg-name";
-
  const pickGroup = document.createElement("div");
  pickGroup.className = "ctx-sw-group";
-
  const pOn = document.createElement("button");
  pOn.type = "button";
  pOn.className = "ctx-sw on-btn";
- pOn.onclick = e => {
-  e.stopPropagation();
-  enabled.add(r);
-  saveRegions();
-  render();
- };
-
+ pOn.onclick = e => { e.stopPropagation(); enabled.add(r); saveRegions(); render(); };
  const pOff = document.createElement("button");
  pOff.type = "button";
  pOff.className = "ctx-sw off-btn";
- pOff.onclick = e => {
-  e.stopPropagation();
-  enabled.delete(r);
-  saveRegions();
-  render();
- };
-
+ pOff.onclick = e => { e.stopPropagation(); enabled.delete(r); saveRegions(); render(); };
  pickGroup.append(pOn, pOff);
  pickRow.append(pickName, pickGroup);
  $("pickerRegionsList").append(pickRow);
@@ -1641,33 +1666,18 @@ REGIONS.forEach(r => {
  const ctxRow = document.createElement("div");
  ctxRow.className = "ctx-item";
  ctxRow.dataset.ctxR = r;
-
  const nameSpan = document.createElement("span");
  nameSpan.className = "ctx-reg-name";
-
  const swGroup = document.createElement("div");
  swGroup.className = "ctx-sw-group";
-
  const onBtn = document.createElement("button");
  onBtn.type = "button";
  onBtn.className = "ctx-sw on-btn";
- onBtn.onclick = e => {
-  e.stopPropagation();
-  enabled.add(r);
-  saveRegions();
-  render();
- };
-
+ onBtn.onclick = e => { e.stopPropagation(); enabled.add(r); saveRegions(); render(); };
  const offBtn = document.createElement("button");
  offBtn.type = "button";
  offBtn.className = "ctx-sw off-btn";
- offBtn.onclick = e => {
-  e.stopPropagation();
-  enabled.delete(r);
-  saveRegions();
-  render();
- };
-
+ offBtn.onclick = e => { e.stopPropagation(); enabled.delete(r); saveRegions(); render(); };
  swGroup.append(onBtn, offBtn);
  ctxRow.append(nameSpan, swGroup);
  $("ctxRegionsList").append(ctxRow);
