@@ -140,10 +140,6 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  background:linear-gradient(135deg,#2e4263,#21314b);
  border:1px solid var(--border)
 }
-#openRecent5hBtn{
- background:linear-gradient(135deg,#335282,#22395e);
- border-color:rgba(114,169,255,.35)
-}
 #openSettingsMenu:hover,#openModalBtn:hover,#openAllRegionsBtn:hover,#openVoiceModalBtn:hover,#openLogModalBtn:hover,#openRecent5hBtn:hover{
  border-color:var(--border-strong)
 }
@@ -154,7 +150,6 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 #allOff{background:linear-gradient(135deg,#4f5e75,#3b4759)}
 #clearLog,#clearRecent5h{background:#344663;padding:9px 14px;font-size:12px}
 
-/* Контекстное меню выбора регионов */
 .context-menu{
  position:fixed;z-index:2500;
  width:min(380px,calc(100vw - 24px));max-height:78vh;
@@ -203,7 +198,6 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
  color:#fff;border-color:#ff8f9b
 }
 
-/* Красивая интерактивная карта регионов */
 .map-head{
  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
  margin-bottom:12px
@@ -310,7 +304,6 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:.01em}
 .hidden{display:none!important}
 footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-align:center;font-size:11px}
 
-/* Модалка выбора языка и территории */
 .picker-langs{
  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px
 }
@@ -330,7 +323,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  display:grid;gap:6px;max-height:46vh;overflow:auto;padding-right:2px
 }
 
-/* Всплывающие окна */
 .modal-backdrop{
  position:fixed;inset:0;z-index:2000;
  display:flex;align-items:center;justify-content:center;
@@ -371,7 +363,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 <header>
  <div class="top-bar-controls">
   <button type="button" class="lang-territory-badge" id="openLangTerritoryBtn">🌐 выберите язык и территорию</button>
-  <button type="button" class="lang-territory-badge" id="openRecent5hBtn">🕒 За 5 часов</button>
   <div class="top-langs" role="group" aria-label="Language">
    <button type="button" class="flag-btn" data-lang="uk-UA" title="Українська" aria-label="Українська">🇺🇦</button>
    <button type="button" class="flag-btn" data-lang="en-US" title="English" aria-label="English">🇬🇧</button>
@@ -401,7 +392,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    <button id="openAllRegionsBtn" type="button">🗺️ Усі регіони</button>
    <button id="openVoiceModalBtn" type="button">🔊 Голос і сповіщення</button>
    <button id="openLogModalBtn" type="button">📜 Журнал</button>
-   <button id="openRecent5hPanelBtn" type="button">🕒 За 5 часов</button>
+   <button id="openRecent5hBtn" type="button">🕒 За 5 часов</button>
   </div>
  </section>
 
@@ -490,7 +481,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
 
 <footer id="tFooter">Допоміжний сервіс. Не замінює офіційні оповіщення.</footer>
 
-<!-- Окно событий за последние 5 часов -->
 <div class="modal-backdrop hidden" id="recent5hModal" role="dialog" aria-modal="true" aria-labelledby="recent5hModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -498,7 +488,7 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
    <button type="button" class="close-x" id="closeRecent5hModalBtn" aria-label="Закрыть">✕</button>
   </div>
   <div class="modal-body">
-   <div id="recent5hList"><div class="empty">Событий за последние 5 часов нет</div></div>
+   <div id="recent5hList"><div class="empty">Загрузка данных...</div></div>
   </div>
   <div class="modal-foot">
    <button type="button" id="clearRecent5h">Очистить</button>
@@ -507,7 +497,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
-<!-- Окно быстрого выбора языка и территории -->
 <div class="modal-backdrop hidden" id="langTerritoryModal" role="dialog" aria-modal="true" aria-labelledby="langTerritoryModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -532,7 +521,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
-<!-- Контекстное меню выбора регионов с кнопками On / Off -->
 <div class="context-menu hidden" id="regionContextMenu" role="menu" aria-label="Regions context menu">
  <div class="ctx-head">
   <span class="ctx-title" id="ctxMenuTitle">Вибір регіонів</span>
@@ -545,7 +533,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  <div class="ctx-list" id="ctxRegionsList"></div>
 </div>
 
-<!-- Всплывающее окно актуальных тревог -->
 <div class="modal-backdrop hidden" id="alertsModal" role="dialog" aria-modal="true" aria-labelledby="alertsModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -561,7 +548,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
-<!-- Всплывающее окно всех регионов и таймингов -->
 <div class="modal-backdrop hidden" id="allRegionsModal" role="dialog" aria-modal="true" aria-labelledby="allRegionsModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -577,7 +563,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
-<!-- Всплывающее окно голоса и уведомлений -->
 <div class="modal-backdrop hidden" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -598,7 +583,6 @@ footer{max-width:1080px;margin:auto;padding:8px 16px 26px;color:#8294b0;text-ali
  </div>
 </div>
 
-<!-- Всплывающее окно журнала -->
 <div class="modal-backdrop hidden" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
  <div class="modal-box">
   <div class="modal-head">
@@ -922,6 +906,7 @@ let focusedRegion = null;
 let prevActive = new Set();
 let activeNow = new Set();
 let allApiActive = [];
+let remoteHistory5h = [];
 let lastModalError = "";
 let lastUpdateMs = null;
 let connState = "wait";
@@ -930,6 +915,15 @@ let firstLoad = true;
 let timer = null;
 let swReg = null;
 let lastVoiceDiag = "";
+
+function parseTs(raw) {
+ if (!raw) return null;
+ if (typeof raw === "number") return raw < 1e12 ? raw * 1000 : raw;
+ const num = Number(raw);
+ if (Number.isFinite(num) && String(raw).trim() !== "") return num < 1e12 ? num * 1000 : num;
+ const p = Date.parse(raw);
+ return Number.isNaN(p) ? null : p;
+}
 
 function saveRegions() {
  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabled])); } catch (e) {}
@@ -947,6 +941,50 @@ function recordEvent5h(text, type = "", ts = Date.now()) {
  if (!$("recent5hModal").classList.contains("hidden")) renderRecent5hModal();
 }
 
+function ingestWorkerPayload(data) {
+ const cutoff = Date.now() - WINDOW_5H_MS;
+ const parsedActive = [];
+ const seenActive = new Set();
+
+ for (const a of (data.alerts || [])) {
+  if (!a || a.alert_type !== "air_raid") continue;
+  const r = String(a.location_title || "").trim();
+  if (!REGIONS.includes(r) || seenActive.has(r)) continue;
+  seenActive.add(r);
+  const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
+  const ms = parseTs(rawTime);
+  parsedActive.push({ name: r, startedAt: ms });
+ }
+ allApiActive = parsedActive;
+
+ const rawHistory = Array.isArray(data.history) ? data.history : (Array.isArray(data.events) ? data.events : []);
+ const remoteItems = [];
+ for (const ev of rawHistory) {
+  if (!ev) continue;
+  const r = String(ev.location_title || ev.region || "").trim();
+  const ts = parseTs(ev.timestamp || ev.time || ev.started_at || ev.created_at);
+  if (!ts || ts < cutoff) continue;
+  const isClear = String(ev.type || ev.event || ev.alert_type || "").toLowerCase().includes("clear") ||
+                  String(ev.type || ev.event || "").toLowerCase().includes("off");
+  const type = isClear ? "clear" : "alert";
+  const label = REGIONS.includes(r) ? getRegionLabel(r) : (r || "—");
+  const prefix = isClear ? tr().clearPrefix : tr().alertPrefix;
+  remoteItems.push({ ts, type, text: ev.text || `${prefix}: ${label}` });
+ }
+ remoteHistory5h = remoteItems;
+}
+
+async function fetchRecent5hFromWorker() {
+ const t = tr();
+ $("recent5hList").innerHTML = `<div class="empty">${t.modalLoading}</div>`;
+ try {
+  const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
+  const data = await res.json();
+  ingestWorkerPayload(data);
+ } catch (e) {}
+ renderRecent5hModal();
+}
+
 function renderRecent5hModal() {
  const t = tr();
  pruneAndSaveEvents5h();
@@ -959,20 +997,23 @@ function renderRecent5hModal() {
  const cutoff = Date.now() - WINDOW_5H_MS;
  const items = [];
 
- events5h.forEach(ev => {
-  if (ev.ts >= cutoff) items.push({ ts: ev.ts, text: ev.text, type: ev.type || "" });
+ remoteHistory5h.forEach(ev => {
+  if (ev.ts >= cutoff) items.push(ev);
  });
 
  allApiActive.forEach(item => {
   if (!enabled.has(item.name)) return;
   if (item.startedAt && item.startedAt >= cutoff) {
-   const label = getRegionLabel(item.name);
    items.push({
     ts: item.startedAt,
-    text: `${t.recent5hActivePrefix}: ${label}`,
+    text: `${t.recent5hActivePrefix}: ${getRegionLabel(item.name)}`,
     type: "alert"
    });
   }
+ });
+
+ events5h.forEach(ev => {
+  if (ev.ts >= cutoff) items.push({ ts: ev.ts, text: ev.text, type: ev.type || "" });
  });
 
  items.sort((a, b) => b.ts - a.ts);
@@ -1237,18 +1278,7 @@ async function loadInitialModalSnapshot() {
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
-  const parsed = [];
-  const seen = new Set();
-  for (const a of (data.alerts || [])) {
-   if (!a || a.alert_type !== "air_raid") continue;
-   const r = String(a.location_title || "").trim();
-   if (!REGIONS.includes(r) || seen.has(r)) continue;
-   seen.add(r);
-   const rawTime = a.started_at || a.start_time || a.last_update || a.created_at || null;
-   const ms = rawTime ? (Number.isFinite(Number(rawTime)) ? (Number(rawTime) < 1e12 ? Number(rawTime) * 1000 : Number(rawTime)) : Date.parse(rawTime)) : null;
-   parsed.push({ name: r, startedAt: ms && !Number.isNaN(ms) ? ms : null });
-  }
-  allApiActive = parsed;
+  ingestWorkerPayload(data);
   renderAlertsModal();
  } catch (e) {
   lastModalError = tr().modalError;
@@ -1256,17 +1286,16 @@ async function loadInitialModalSnapshot() {
  }
 }
 
-const openRecent5h = () => {
- renderRecent5hModal();
+$("openRecent5hBtn").onclick = () => {
  showBackdrop("recent5hModal");
+ fetchRecent5hFromWorker();
 };
-$("openRecent5hBtn").onclick = openRecent5h;
-$("openRecent5hPanelBtn").onclick = openRecent5h;
 $("closeRecent5hModalBtn").onclick = () => hideBackdrop("recent5hModal");
 $("okRecent5hModalBtn").onclick = () => hideBackdrop("recent5hModal");
 $("recent5hModal").onclick = e => { if (e.target === $("recent5hModal")) hideBackdrop("recent5hModal"); };
 $("clearRecent5h").onclick = () => {
  events5h = [];
+ remoteHistory5h = [];
  pruneAndSaveEvents5h();
  renderRecent5hModal();
 };
@@ -1375,7 +1404,6 @@ function applyTranslations() {
  document.title = t.pageTitle;
  $("openLangTerritoryBtn").textContent = t.langTerritoryBtn;
  $("openRecent5hBtn").textContent = t.recent5hBtn;
- $("openRecent5hPanelBtn").textContent = t.recent5hBtn;
  $("recent5hModalTitle").textContent = t.recent5hTitle;
  $("clearRecent5h").textContent = t.clearLog;
  $("okRecent5hModalBtn").textContent = t.modalClose;
@@ -1618,15 +1646,11 @@ async function poll() {
  try {
   const res = await fetch(`${WORKER_URL}?t=${Date.now()}`, { cache: "no-store" });
   const data = await res.json();
-  const next = new Set(
-   (data.alerts || [])
-    .filter(a => a && a.alert_type === "air_raid" && REGIONS.includes(a.location_title))
-    .map(a => a.location_title)
-  );
+  ingestWorkerPayload(data);
+  const next = new Set(allApiActive.map(item => item.name));
   const now = Date.now();
   activeNow = next;
   lastModalError = "";
-  allApiActive = [...next].map(r => ({ name: r, startedAt: timing.get(r).start || now }));
 
   if (firstLoad) {
    next.forEach(r => { timing.get(r).start = now; });
